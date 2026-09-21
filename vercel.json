@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/assets/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    { "source": "/flappy", "destination": "/games/flappy.html" },
+    { "source": "/racing", "destination": "/games/racing.html" },
+    { "source": "/snake", "destination": "/games/snake.html" },
+    { "source": "/space-shooter", "destination": "/games/space-shooter.html" },
+    { "source": "/2048", "destination": "/games/2048.html" },
+    { "source": "/flappy.html", "destination": "/games/flappy.html" },
+    { "source": "/racing.html", "destination": "/games/racing.html" },
+    { "source": "/snake.html", "destination": "/games/snake.html" },
+    { "source": "/Snake.html", "destination": "/games/snake.html" },
+    { "source": "/2048.html", "destination": "/games/2048.html" },
+    { "source": "/games/:game", "destination": "/games/:game.html" }
+  ]
+}

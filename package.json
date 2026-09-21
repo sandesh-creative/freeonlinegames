@@ -1,0 +1,23 @@
+{
+  "name": "arcadex-gaming-portal",
+  "version": "1.0.0",
+  "description": "ArcadeX - A sleek, responsive web arcade gaming portal featuring instant browser games",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "preview": "npx serve ."
+  },
+  "keywords": [
+    "arcade",
+    "browser-games",
+    "html5-games",
+    "vercel",
+    "2048",
+    "snake",
+    "racing",
+    "space-shooter",
+    "flappy-bird"
+  ],
+  "author": "ArcadeX Team",
+  "license": "MIT"
+}
