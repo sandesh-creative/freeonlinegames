@@ -1,7 +1,6 @@
 {
-  "$schema": "https://openapi.vercel.sh/vercel.json",
   "cleanUrls": true,
-  "trailingSlash": false,
+  "trailingSlash": true,
   "headers": [
     {
       "source": "/assets/(.*)",
@@ -20,27 +19,62 @@
           "value": "nosniff"
         },
         {
-          "key": "X-Frame-Options",
-          "value": "DENY"
-        },
-        {
-          "key": "X-XSS-Protection",
-          "value": "1; mode=block"
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
         }
       ]
     }
   ],
-  "rewrites": [
-    { "source": "/flappy", "destination": "/games/flappy.html" },
-    { "source": "/racing", "destination": "/games/racing.html" },
-    { "source": "/snake", "destination": "/games/snake.html" },
-    { "source": "/space-shooter", "destination": "/games/space-shooter.html" },
-    { "source": "/2048", "destination": "/games/2048.html" },
-    { "source": "/flappy.html", "destination": "/games/flappy.html" },
-    { "source": "/racing.html", "destination": "/games/racing.html" },
-    { "source": "/snake.html", "destination": "/games/snake.html" },
-    { "source": "/Snake.html", "destination": "/games/snake.html" },
-    { "source": "/2048.html", "destination": "/games/2048.html" },
-    { "source": "/games/:game", "destination": "/games/:game.html" }
+  "redirects": [
+    {
+      "source": "/games/2048.html",
+      "destination": "/2048/",
+      "permanent": true
+    },
+    {
+      "source": "/games/2048/",
+      "destination": "/2048/",
+      "permanent": true
+    },
+    {
+      "source": "/games/snake.html",
+      "destination": "/snake/",
+      "permanent": true
+    },
+    {
+      "source": "/games/snake/",
+      "destination": "/snake/",
+      "permanent": true
+    },
+    {
+      "source": "/games/space-shooter.html",
+      "destination": "/space-shooter/",
+      "permanent": true
+    },
+    {
+      "source": "/games/space-shooter/",
+      "destination": "/space-shooter/",
+      "permanent": true
+    },
+    {
+      "source": "/games/flappy.html",
+      "destination": "/sky-hopper/",
+      "permanent": true
+    },
+    {
+      "source": "/games/flappy/",
+      "destination": "/sky-hopper/",
+      "permanent": true
+    },
+    {
+      "source": "/games/racing.html",
+      "destination": "/arcade-games/",
+      "permanent": true
+    },
+    {
+      "source": "/games/racing/",
+      "destination": "/arcade-games/",
+      "permanent": true
+    }
   ]
 }

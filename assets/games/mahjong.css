@@ -1,0 +1,26 @@
+.game-mahjong { background: #2d6a4f; display: block; padding: 10px 10px 16px; min-height: 480px; }
+[data-theme="dark"] .game-mahjong { background: #1e4a37; }
+.mj-bar { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 10px; }
+.mj-bar .btn { background: rgba(255,255,255,.14); color: #fff; border: 1px solid rgba(255,255,255,.22); }
+.mj-bar .btn:hover { background: rgba(255,255,255,.24); filter: none; }
+.mj-board { position: relative; margin: 0 auto; }
+.mj { position: absolute; border-radius: calc(var(--tw) * .14); background: #fffaf0; cursor: pointer;
+  box-shadow: inset 0 0 0 1px #e0cfa9, calc(var(--tw) * .07) calc(var(--tw) * .07) 0 #c9a96a, calc(var(--tw) * .1) calc(var(--tw) * .1) 0 #8c6a35, 2px 3px 8px rgba(0,0,0,.35);
+  display: grid; place-items: center; text-align: center; line-height: 1; font-family: system-ui, "Segoe UI", Roboto, Arial, sans-serif;
+  transition: opacity .2s, transform .2s; }
+.mj.blocked { filter: brightness(.8) saturate(.85); cursor: default; }
+.mj.sel { background: #fff3bf; box-shadow: inset 0 0 0 3px #f59f00, calc(var(--tw) * .07) calc(var(--tw) * .07) 0 #c9a96a, calc(var(--tw) * .1) calc(var(--tw) * .1) 0 #8c6a35; transform: translateY(-2px); }
+.mj.hint { background: #d3f9d8; box-shadow: inset 0 0 0 3px #2b8a3e, calc(var(--tw) * .07) calc(var(--tw) * .07) 0 #c9a96a, calc(var(--tw) * .1) calc(var(--tw) * .1) 0 #8c6a35; }
+.mj.gone { opacity: 0; transform: scale(.7); pointer-events: none; }
+.mj b { display: block; font-size: calc(var(--tw) * .48); font-weight: 800; }
+.mj i { display: block; font-style: normal; font-size: calc(var(--tw) * .3); margin-top: 2px; }
+.mj .k-d { color: #1c7ed6; } .mj .k-b { color: #2b8a3e; } .mj .k-c { color: #c92a2a; }
+.mj .k-w { color: #1b2130; } .mj .k-r { color: #c92a2a; } .mj .k-g { color: #2b8a3e; } .mj .k-wh { color: #1c7ed6; }
+.mj .k-f { color: #d6336c; } .mj .k-s { color: #e8590c; }
+.mj.shake { animation: mjshake .3s; }
+@keyframes mjshake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+
+/* ---- premium table ---- */
+.game-mahjong { background: radial-gradient(ellipse 80% 70% at 50% 35%, #2f8a62 0%, #1d6646 60%, #11452f 100%);
+  box-shadow: inset 0 0 0 9px #4a2a14, inset 0 0 0 11px #2a170a, inset 0 0 0 12px rgba(255,214,160,.25), inset 0 24px 60px rgba(0,0,0,.4); padding: 18px 18px 22px; }
+.game-mahjong::before, .game-mahjong::after { display: none; }

@@ -1,0 +1,24 @@
+.ng-wrap { max-width: 100%; overflow-x: auto; padding: 4px; }
+.ng {
+  --cell: min(calc((min(100vw, 900px) - 120px) / (var(--n) + var(--cr) * .7)), calc((100vh - 300px) / (var(--n) + var(--cc) * .75)), 40px);
+  display: grid; grid-template-columns: calc(var(--cr) * var(--cell) * .7) calc(var(--n) * var(--cell)); grid-template-rows: calc(var(--cc) * var(--cell) * .75) calc(var(--n) * var(--cell));
+  padding: 14px; border-radius: 20px; background: linear-gradient(160deg, #262c3b, #171a23); box-shadow: 0 18px 44px rgba(0,0,0,.45); touch-action: none; user-select: none;
+}
+.ng-cols { display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; }
+.ng-cl { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; padding-bottom: 5px; }
+.ng-rows { display: grid; grid-template-rows: repeat(var(--n), 1fr); }
+.ng-rl { display: flex; align-items: center; justify-content: flex-end; gap: calc(var(--cell) * .22); padding-right: 7px; }
+.ng-cl b, .ng-rl b { font: 800 calc(var(--cell) * .42) var(--font); color: #dbe2ff; line-height: 1.1; }
+.ng-cl.ok b, .ng-rl.ok b { color: #5c6580; }
+.ng-cl:nth-child(odd), .ng-rl:nth-child(odd) { background: rgba(255,255,255,.025); border-radius: 6px; }
+.ng-grid { display: grid; grid-template-columns: repeat(var(--n), 1fr); background: #f6f3ea; border-radius: 6px; overflow: hidden; box-shadow: 0 0 0 2px #6c7590; }
+.ng-c { border-right: 1px solid #d4cfc2; border-bottom: 1px solid #d4cfc2; cursor: pointer; position: relative; }
+.ng-c.vr { border-right: 2px solid #8d93a8; }
+.ng-c.hr { border-bottom: 2px solid #8d93a8; }
+.ng-c:hover { background: #ece6d6; }
+.ng-c.f { background: linear-gradient(160deg, #4c6ef5, #364fc7); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); }
+.ng-c.x::before, .ng-c.x::after { content: ""; position: absolute; left: 50%; top: 22%; width: 2px; height: 56%; background: #9aa1b5; transform: rotate(45deg); }
+.ng-c.x::after { transform: rotate(-45deg); }
+.ng-c.err { background: #ff6b6b !important; }
+.ng.won .ng-c.f { animation: ngwin .6s ease; }
+@keyframes ngwin { 50% { filter: brightness(1.5); } }

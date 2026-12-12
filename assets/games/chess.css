@@ -1,0 +1,45 @@
+.game-chess { padding: 14px; }
+.ch-wrap { display: flex; gap: 16px; align-items: flex-start; justify-content: center; width: 100%; flex-wrap: wrap; }
+.ch-board { display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 8px; overflow: hidden; box-shadow: var(--shadow-lg); touch-action: manipulation; }
+.ch-sq { position: relative; display: grid; place-items: center; cursor: pointer; line-height: 1; }
+.ch-sq.l { background: #f0d9b5; } .ch-sq.d { background: #b58863; }
+.ch-sq.last.l { background: #f6eb72; } .ch-sq.last.d { background: #dcc34b; }
+.ch-sq.sel { background: #8fc275 !important; }
+.ch-sq.check { background: radial-gradient(circle, #ff4d4d 0%, #e03131 40%, transparent 75%) !important; }
+.ch-sq .pc { font-size: calc(var(--sq) * .78); font-family: "Segoe UI Symbol", "Noto Sans Symbols2", "DejaVu Sans", "Arial Unicode MS", serif; pointer-events: none; transform: translateY(-3%); }
+.ch-sq .pc.w { color: #fff; text-shadow: 0 0 1px #000, 0 0 1px #000, 0 0 1px #000, 0 1px 2px rgba(0,0,0,.5); }
+.ch-sq .pc.b { color: #1b1b1b; text-shadow: 0 1px 1px rgba(255,255,255,.25); }
+.ch-sq .dot { position: absolute; width: 30%; height: 30%; border-radius: 50%; background: rgba(20, 60, 20, .32); pointer-events: none; }
+.ch-sq .ring { position: absolute; inset: 4%; border-radius: 50%; border: calc(var(--sq) * .08) solid rgba(20, 60, 20, .32); pointer-events: none; }
+.ch-sq .co { position: absolute; font-size: calc(var(--sq) * .17); font-weight: 700; pointer-events: none; }
+.ch-sq .co.f { right: 4%; bottom: 2%; } .ch-sq .co.r { left: 4%; top: 3%; }
+.ch-sq.l .co { color: #b58863; } .ch-sq.d .co { color: #f0d9b5; }
+.ch-panel { width: 260px; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.ch-panel label { font-size: .85rem; font-weight: 700; color: var(--muted); display: block; margin-bottom: 4px; }
+.ch-panel select { width: 100%; height: 38px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font: inherit; padding: 0 8px; }
+.ch-row { display: flex; gap: 8px; }
+.ch-row .btn { flex: 1; }
+.ch-status { font-weight: 700; padding: 9px 11px; border-radius: 9px; background: var(--surface-2); text-align: center; }
+.ch-status.end { background: var(--brand-soft); color: var(--brand); }
+.ch-caps { min-height: 22px; font-size: 1.15rem; letter-spacing: -1px; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", serif; color: var(--muted); }
+.ch-moves { max-height: 210px; overflow: auto; font-size: .9rem; font-variant-numeric: tabular-nums; display: grid; grid-template-columns: 34px 1fr 1fr; row-gap: 2px; }
+.ch-moves span { padding: 1px 4px; border-radius: 4px; }
+.ch-moves .n { color: var(--muted); }
+.ch-moves .cur { background: var(--brand-soft); }
+.ch-promo { display: flex; gap: 8px; justify-content: center; }
+.ch-promo button { width: 58px; height: 58px; font-size: 40px; border-radius: 10px; border: 1px solid var(--line); background: #f0d9b5; cursor: pointer; font-family: "Segoe UI Symbol", "Noto Sans Symbols2", serif; }
+@media (max-width: 760px) { .ch-panel { width: 100%; } .ch-moves { max-height: 120px; } }
+
+/* ---- premium: wooden frame, grained squares, carved pieces ---- */
+.ch-board { padding: 12px; border-radius: 16px; overflow: visible; background: linear-gradient(145deg, #6b3f1d, #3f220c);
+  box-shadow: 0 28px 60px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,220,170,.3), inset 0 -3px 0 rgba(0,0,0,.4); }
+.ch-sq.l { background: linear-gradient(135deg, #f3e0bf, #e8cfa4); }
+.ch-sq.d { background: linear-gradient(135deg, #b98a5e, #9c6f45); }
+.ch-board > .ch-sq:first-child { border-top-left-radius: 4px; }
+.ch-sq.last.l { background: linear-gradient(135deg, #f5e98a, #e8d86a); } .ch-sq.last.d { background: linear-gradient(135deg, #d8c158, #c4aa3d); }
+.ch-sq .pc { filter: drop-shadow(0 3px 2px rgba(0,0,0,.45)); transition: transform .12s; }
+.ch-sq .pc.w { color: #fffaf0; text-shadow: 0 0 1px #3a2a18, 0 0 1px #3a2a18, 0 0 2px #3a2a18, 0 -1px 0 #fff; }
+.ch-sq .pc.b { color: #1d1a17; text-shadow: 0 -1px 0 rgba(255,255,255,.35), 0 0 1px #000; }
+.ch-sq:hover .pc { transform: translateY(-4%) scale(1.04); }
+.ch-sq.sel { background: linear-gradient(135deg, #9fd38a, #7fb86a) !important; }
+.ch-panel { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border-radius: 18px; box-shadow: var(--shadow); }

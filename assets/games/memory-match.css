@@ -1,0 +1,29 @@
+.mm-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.mm-sizes { display: flex; }
+.mm-sizes .btn { border-radius: 0; }
+.mm-sizes .btn:first-child { border-radius: 9px 0 0 9px; }
+.mm-sizes .btn:last-child { border-radius: 0 9px 9px 0; }
+.mm-sizes .btn + .btn { border-left: 0; }
+.mm-sizes .btn[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.mm-grid { display: grid; grid-template-columns: repeat(var(--cols), var(--w)); gap: 10px; perspective: 900px; }
+.mm-card { width: var(--w); height: calc(var(--w) * 1.25); border: 0; padding: 0; background: none; cursor: pointer; position: relative; transform-style: preserve-3d; transition: transform .35s; }
+.mm-card.up, .mm-card.done { transform: rotateY(180deg); }
+.mm-card .f, .mm-card .b { position: absolute; inset: 0; border-radius: 12px; backface-visibility: hidden; -webkit-backface-visibility: hidden; display: grid; place-items: center; }
+.mm-card .b { background: #7c3aed repeating-linear-gradient(45deg, rgba(255,255,255,.08) 0 6px, transparent 6px 14px); border: 3px solid #fff; box-shadow: var(--shadow); color: #c4b5fd; font: 800 calc(var(--w) * .34) var(--font); }
+.mm-card .f { background: #fff; transform: rotateY(180deg); box-shadow: var(--shadow); font-size: calc(var(--w) * .5); border: 2px solid #ddd6fe; }
+.mm-card.done .f { background: #ebfbee; border-color: #8ce99a; }
+.mm-card.miss .f { background: #fff5f5; border-color: #ffc9c9; }
+
+/* ---- premium card backs ---- */
+.mm-card .b { font-size: 0; border: 0; border-radius: 14px;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.22) 0 14%, transparent 15%),
+    radial-gradient(circle at 50% 50%, transparent 0 24%, rgba(255,215,120,.55) 25% 27%, transparent 28%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255,255,255,.07) 0 10deg, transparent 10deg 20deg),
+    linear-gradient(150deg, #4c3bc9, #2a1a7a);
+  box-shadow: inset 0 0 0 3px rgba(255,255,255,.9), inset 0 0 0 6px #3b2aa0, inset 0 0 0 7px rgba(255,215,120,.6), 0 8px 18px rgba(0,0,0,.4); }
+.mm-card:hover:not(.up):not(.done) { transform: translateY(-4px) rotate(-1deg); }
+.mm-card .f { border-radius: 14px; border: 0; background: linear-gradient(160deg, #fff, #eef1f8); box-shadow: inset 0 0 0 2px #e3e8f3, 0 8px 18px rgba(0,0,0,.35); }
+.mm-card.done .f { background: linear-gradient(160deg, #f0fff4, #d3f9d8); box-shadow: inset 0 0 0 2px #8ce99a, 0 0 18px rgba(64,192,87,.45); }
+.mm-card.miss .f { background: linear-gradient(160deg, #fff5f5, #ffe3e3); box-shadow: inset 0 0 0 2px #ffa8a8, 0 8px 18px rgba(0,0,0,.35); }
+.mm-sizes .btn { background: var(--surface-2); }

@@ -1,0 +1,45 @@
+.su-wrap { display: flex; gap: 18px; justify-content: center; align-items: flex-start; flex-wrap: wrap; width: 100%; }
+.su-grid { display: grid; grid-template-columns: repeat(9, var(--c)); grid-template-rows: repeat(9, var(--c)); border: 3px solid var(--text); border-radius: 6px; background: var(--surface); overflow: hidden; touch-action: manipulation; }
+.su-cell { border: 0; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); background: var(--surface); color: var(--brand); font: 600 calc(var(--c) * .55) var(--font); padding: 0; cursor: pointer; position: relative; display: grid; place-items: center; }
+.su-cell:nth-child(9n) { border-right: 0; }
+.su-cell:nth-child(9n+3), .su-cell:nth-child(9n+6) { border-right: 2px solid var(--text); }
+.su-cell:nth-child(n+19):nth-child(-n+27), .su-cell:nth-child(n+46):nth-child(-n+54) { border-bottom: 2px solid var(--text); }
+.su-cell:nth-child(n+73) { border-bottom: 0; }
+.su-cell.given { color: var(--text); font-weight: 700; cursor: default; }
+.su-cell.peer { background: color-mix(in srgb, var(--brand) 7%, var(--surface)); }
+.su-cell.same { background: color-mix(in srgb, var(--brand) 20%, var(--surface)); }
+.su-cell.sel { background: color-mix(in srgb, var(--brand) 30%, var(--surface)); }
+.su-cell.bad { color: var(--danger); }
+.su-cell.flash { animation: suflash .6s; }
+@keyframes suflash { 50% { background: color-mix(in srgb, var(--play) 35%, var(--surface)); } }
+.su-notes { position: absolute; inset: 2px; display: grid; grid-template-columns: repeat(3, 1fr); font-size: calc(var(--c) * .22); color: var(--muted); font-weight: 600; line-height: 1; }
+.su-notes span { display: grid; place-items: center; }
+.su-side { width: 270px; max-width: 100%; display: flex; flex-direction: column; gap: 10px; }
+.su-side select { width: 100%; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; padding: 0 8px; }
+.su-tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.su-tools button { height: 52px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 600 .78rem var(--font); cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
+.su-tools button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.su-tools svg { width: 18px; height: 18px; }
+.su-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.su-pad button { height: 54px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--brand); font: 700 1.5rem var(--font); cursor: pointer; position: relative; }
+.su-pad button small { position: absolute; right: 7px; top: 4px; font-size: .62rem; color: var(--muted); font-weight: 600; }
+.su-pad button:disabled { opacity: .3; cursor: default; }
+.su-pad button:hover:not(:disabled), .su-tools button:hover { border-color: var(--brand); }
+.su-check { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); }
+@media (max-width: 760px) { .su-side { width: calc(var(--c) * 9 + 6px); } .su-pad { grid-template-columns: repeat(9, 1fr); gap: 4px; } .su-pad button { height: 46px; font-size: 1.2rem; } .su-pad button small { display: none; } }
+
+/* ---- premium "puzzle book" board ---- */
+.su-grid { --ink: #1f2a44; --paper: #fbf8f1; border: 3px solid var(--ink); border-radius: 12px; background: var(--paper);
+  box-shadow: 0 0 0 8px #fffdf8, 0 0 0 9px rgba(0,0,0,.08), 0 26px 50px rgba(0,0,0,.45); }
+.su-cell { background: var(--paper); color: #3b5bdb; border-color: #e4dccb; }
+.su-cell:nth-child(9n+3), .su-cell:nth-child(9n+6) { border-right-color: var(--ink); }
+.su-cell:nth-child(n+19):nth-child(-n+27), .su-cell:nth-child(n+46):nth-child(-n+54) { border-bottom-color: var(--ink); }
+.su-cell.given { color: var(--ink); font-weight: 800; }
+.su-cell.peer { background: #f1ede2; }
+.su-cell.same { background: #dfe6ff; }
+.su-cell.sel { background: #c5d3ff; box-shadow: inset 0 0 0 2px #4c6ef5; }
+.su-cell.bad { color: #e03131; background: #fff0f0; }
+.su-notes { color: #7b8198; }
+.su-pad button, .su-tools button { background: linear-gradient(180deg, var(--surface-2), var(--surface)); box-shadow: 0 2px 0 rgba(0,0,0,.25); border-radius: 12px; }
+.su-pad button { color: #8fa4ff; }
+.su-pad button:active, .su-tools button:active { transform: translateY(2px); box-shadow: none; }

@@ -1,0 +1,22 @@
+.ck-board { grid-template-columns: repeat(8, 1fr); width: min(560px, calc(100vw - 70px), calc(100vh - 300px)); min-width: 280px; aspect-ratio: 1; border-radius: 8px; overflow: hidden; box-shadow: 0 0 0 3px #3b2a1a; }
+.ck-sq { position: relative; display: grid; place-items: center; }
+.ck-sq.lt { background: #ecd9b8; }
+.ck-sq.dk { background: linear-gradient(135deg, #7a5233, #6a4529); cursor: pointer; }
+.ck-sq.last { box-shadow: inset 0 0 0 100px rgba(255, 214, 92, .22); }
+.ck-sq.sel { box-shadow: inset 0 0 0 3px #ffd43b; }
+.ck-sq.tgt::after { content: ""; width: 30%; height: 30%; border-radius: 50%; background: rgba(255, 230, 120, .75); box-shadow: 0 0 12px rgba(255, 214, 92, .8); }
+.ck-sq.can .pc { box-shadow: 0 0 0 2px rgba(255, 230, 120, .55), 0 4px 6px rgba(0,0,0,.45), inset 0 -4px 6px rgba(0,0,0,.35), inset 0 3px 5px rgba(255,255,255,.35); }
+.pc { width: 78%; height: 78%; border-radius: 50%; position: relative; transition: transform .15s; box-shadow: 0 4px 6px rgba(0,0,0,.45), inset 0 -4px 6px rgba(0,0,0,.35), inset 0 3px 5px rgba(255,255,255,.35); }
+.pc::before { content: ""; position: absolute; inset: 16%; border-radius: 50%; border: 2px solid rgba(255,255,255,.22); }
+.pc.red { background: radial-gradient(circle at 35% 30%, #ff6b6b, #c92a2a 70%); }
+.pc.blk { background: radial-gradient(circle at 35% 30%, #555, #141414 70%); }
+.pc.king::after { content: "♛"; position: absolute; inset: 0; display: grid; place-items: center; color: #ffd43b; font-size: calc(min(560px, 100vw - 70px) / 8 * .38); text-shadow: 0 1px 2px rgba(0,0,0,.6); }
+.ck-sq.can:hover .pc { transform: translateY(-2px); }
+
+/* ---- premium: wooden frame ---- */
+.game-checkers .bd-frame { padding: 14px; border-radius: 20px; background: linear-gradient(145deg, #6b3f1d, #3f220c);
+  box-shadow: 0 28px 60px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,220,170,.3), inset 0 -3px 0 rgba(0,0,0,.4); }
+.ck-board { box-shadow: inset 0 0 0 1px rgba(0,0,0,.4); border-radius: 6px; }
+.ck-sq.lt { background: linear-gradient(135deg, #f3e0bf, #e6cc9f); }
+.ck-sq.dk { background: linear-gradient(135deg, #845a37, #65411f); }
+.pc { box-shadow: 0 5px 0 rgba(0,0,0,.35), 0 7px 10px rgba(0,0,0,.45), inset 0 -4px 6px rgba(0,0,0,.35), inset 0 3px 5px rgba(255,255,255,.35); }
