@@ -183,7 +183,7 @@
     var best = GK.best("time-" + G.level, G.time, true);
     if (G.level === "daily") GK.markDaily("sudoku");
     GK.sfx("win");
-    GK.overlay({ title: "Solved! 🎉", text: LEVELS[G.level].name + " puzzle in " + GK.time(G.time) + " with " + G.mistakes + " mistake" + (G.mistakes === 1 ? "" : "s") +
+    GK.overlay({ title: "Solved!", text: LEVELS[G.level].name + " puzzle in " + GK.time(G.time) + " with " + G.mistakes + " mistake" + (G.mistakes === 1 ? "" : "s") +
       (G.hints ? " and " + G.hints + " hint" + (G.hints === 1 ? "" : "s") : "") + "." + (best.isNew ? " New best time!" : ""),
       buttons: [{ label: G.level === "daily" ? "Play a Medium puzzle" : "New " + LEVELS[G.level].name + " puzzle", onClick: function () { start(G.level === "daily" ? "medium" : G.level, true); } }] });
   }

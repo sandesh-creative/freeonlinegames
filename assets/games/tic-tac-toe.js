@@ -44,7 +44,7 @@
       over = true; tally[w.p]++; GK.store("ttt:tally", tally); draw(w.line);
       GK.sfx(w.p === "D" ? "click" : mode === "ai" && w.p === "O" ? "lose" : "win");
       setTimeout(function () {
-        GK.overlay({ title: w.p === "D" ? "It's a draw" : mode === "ai" ? (w.p === "X" ? "You win! 🎉" : "Computer wins") : w.p + " wins!", text: "", buttons: [{ label: "Next round", onClick: reset }] });
+        GK.overlay({ title: w.p === "D" ? "It's a draw" : mode === "ai" ? (w.p === "X" ? "You win!" : "Computer wins") : w.p + " wins!", text: "", buttons: [{ label: "Next round", onClick: reset }] });
       }, 700);
       return;
     }

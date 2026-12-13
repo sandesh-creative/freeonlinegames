@@ -132,7 +132,7 @@
     if (!won && found.every(function (p) { return p.length === 13; })) {
       won = true; clearInterval(timer); GK.store("fc:won", (GK.store("fc:won") || 0) + 1); GK.sfx("win"); stats();
       var secs = Math.floor((Date.now() - startT) / 1000), b = GK.best("time", secs, true);
-      setTimeout(function () { GK.overlay({ title: "Solved! 🎉", text: "Game #" + dealNo + " in " + moves + " moves, " + GK.time(secs) + (b.isNew ? " — your fastest!" : "."), buttons: [{ label: "Next game", onClick: function () { newGame(); } }] }); }, 400);
+      setTimeout(function () { GK.overlay({ title: "Solved!", text: "Game #" + dealNo + " in " + moves + " moves, " + GK.time(secs) + (b.isNew ? ", your fastest!" : "."), buttons: [{ label: "Next game", onClick: function () { newGame(); } }] }); }, 400);
     }
   }
   C.drag(board, function (id) { return cards[id]; }, {

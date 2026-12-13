@@ -85,7 +85,7 @@
       over = true; paint(w);
       var humanWon = !vsCPU() || turn === 1;
       if (turn === 1) score.you++; else score.cpu++;
-      var msg = vsCPU() ? (turn === 1 ? "You win! 🎉" : "The computer wins") : (turn === 1 ? "Red wins! 🎉" : "Yellow wins! 🎉");
+      var msg = vsCPU() ? (turn === 1 ? "You win!" : "The computer wins") : (turn === 1 ? "Red wins!" : "Yellow wins!");
       status(msg); GK.sfx(humanWon ? "win" : "lose"); end(msg);
       return true;
     }

@@ -31,7 +31,7 @@
 
 /* ---- premium look ---- */
 .dw-tile { border-radius: 10px; background: linear-gradient(180deg, var(--surface-2), var(--surface)); box-shadow: inset 0 -3px 0 rgba(0,0,0,.18); }
-.dw-tile.filled { border-color: #8fa4ff; box-shadow: inset 0 -3px 0 rgba(0,0,0,.18), 0 0 0 3px rgba(91,124,255,.15); }
+.dw-tile.filled { border-color: var(--muted); }
 .dw-tile.g, .dw-key.g { background: linear-gradient(180deg, #37b866, #23924d); border-color: #23924d; box-shadow: inset 0 2px 0 rgba(255,255,255,.25), inset 0 -3px 0 rgba(0,0,0,.2); }
 .dw-tile.y, .dw-key.y { background: linear-gradient(180deg, #f0b72f, #cc9312); border-color: #cc9312; box-shadow: inset 0 2px 0 rgba(255,255,255,.25), inset 0 -3px 0 rgba(0,0,0,.2); }
 .dw-tile.x, .dw-key.x { background: linear-gradient(180deg, #59617a, #454c62); border-color: #454c62; }

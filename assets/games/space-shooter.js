@@ -41,7 +41,7 @@
   function over() {
     state = "over"; var b = GK.best("score", score); stats(); GK.sfx("lose");
     setTimeout(function () {
-      GK.overlay({ title: "Game over", text: "You reached wave " + wave + " with " + score + " points" + (b.isNew && score ? " — a new best!" : "."), buttons: [{ label: "Play again", onClick: function () { reset(); start(); } }] });
+      GK.overlay({ title: "Game over", text: "You reached wave " + wave + " with " + score + " points" + (b.isNew && score ? ", a new best!" : "."), buttons: [{ label: "Play again", onClick: function () { reset(); start(); } }] });
     }, 700);
   }
   function step(dt) {
@@ -174,21 +174,21 @@
       var dg = ctx.createRadialGradient(d.x - 4, d.y - 5, 1, d.x, d.y, 14); dg.addColorStop(0, dc[0]); dg.addColorStop(1, dc[1]);
       ctx.save(); ctx.shadowBlur = 14; ctx.shadowColor = dc[1]; ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(d.x, d.y, 13, 0, 7); ctx.fill(); ctx.restore();
       ctx.strokeStyle = "rgba(255,255,255,.7)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.arc(d.x, d.y, 13, 0, 7); ctx.stroke();
-      ctx.fillStyle = "#1b1b1b"; ctx.font = "800 12px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillStyle = "#1b1b1b"; ctx.font = "800 12px 'Source Sans 3', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(d.t === "power" ? "P" : "S", d.x, d.y + 1);
     });
     parts.forEach(function (p) { ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 2.4, 0, 7); ctx.fill(); });
     ctx.globalAlpha = 1;
     if (state !== "over" && !(inv > 0 && Math.floor(inv / 6) % 2)) drawShip(ship.x, ship.y);
     if (shield > 0 && state === "play") { ctx.strokeStyle = "rgba(77,171,247,.8)"; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(ship.x, ship.y, 28, 0, 7); ctx.stroke(); }
-    ctx.font = "700 14px 'Plus Jakarta Sans', sans-serif"; ctx.textBaseline = "middle"; ctx.fillStyle = "#dbe4ff";
+    ctx.font = "700 14px 'Source Sans 3', sans-serif"; ctx.textBaseline = "middle"; ctx.fillStyle = "#dbe4ff";
     ctx.textAlign = "left"; ctx.fillText("WAVE " + (wave || 1), 14, 22);
     ctx.textAlign = "right"; ctx.fillText(score, W - 14, 22);
     ctx.textAlign = "left"; for (var i = 0; i < lives; i++) { ctx.save(); ctx.translate(20 + i * 22, H - 18); ctx.scale(0.4, 0.4); drawShipStatic(); ctx.restore(); }
     if (state === "ready") {
       ctx.fillStyle = "rgba(10,14,40,.7)"; ctx.beginPath(); ctx.roundRect(W / 2 - 150, H / 2 - 44, 300, 88, 18); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif"; ctx.fillText("Space Shooter", W / 2, H / 2 - 12);
-      ctx.font = "600 14px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#c5cff5"; ctx.fillText("Tap, click or press Space to start", W / 2, H / 2 + 18);
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 22px 'Source Sans 3', sans-serif"; ctx.fillText("Space Shooter", W / 2, H / 2 - 12);
+      ctx.font = "600 14px 'Source Sans 3', sans-serif"; ctx.fillStyle = "#c5cff5"; ctx.fillText("Tap, click or press Space to start", W / 2, H / 2 + 18);
     }
   }
   function drawShipStatic() { ctx.fillStyle = "#c5d0ff"; ctx.beginPath(); ctx.moveTo(0, -22); ctx.lineTo(8, -4); ctx.lineTo(20, 10); ctx.lineTo(8, 12); ctx.lineTo(-8, 12); ctx.lineTo(-20, 10); ctx.lineTo(-8, -4); ctx.closePath(); ctx.fill(); }

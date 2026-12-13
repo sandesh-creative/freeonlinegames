@@ -137,7 +137,7 @@
     if (done.length === 8 && !won) {
       won = true; clearInterval(timer); GK.sfx("win");
       var secs = Math.floor((Date.now() - startT) / 1000), b = GK.best("score-" + suits, score);
-      setTimeout(function () { GK.overlay({ title: "You won! 🎉", text: "Score " + score + " in " + moves + " moves and " + GK.time(secs) + (b.isNew ? ". New best!" : "."), buttons: [{ label: "New game", onClick: newGame }] }); }, 400);
+      setTimeout(function () { GK.overlay({ title: "You won!", text: "Score " + score + " in " + moves + " moves and " + GK.time(secs) + (b.isNew ? ". New best!" : "."), buttons: [{ label: "New game", onClick: newGame }] }); }, 400);
     }
   }
   C.drag(board, find, {

@@ -134,7 +134,7 @@
     if (!area || (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
     var wrap = document.createElement("div");
     wrap.className = "gk-confetti";
-    var cols = ["#ffd43b", "#5b7cff", "#22c55e", "#ff6b6b", "#b197fc", "#66d9e8"];
+    var cols = ["#e3a93c", "#b5533c", "#5d7f5a", "#3f6c86", "#f3efe7"];
     for (var i = 0; i < 70; i++) {
       var p = document.createElement("i");
       p.style.left = (Math.random() * 100) + "%";

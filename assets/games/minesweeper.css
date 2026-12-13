@@ -25,3 +25,13 @@
 .ms-c .mine { background: radial-gradient(circle at 35% 30%, #868e96, #111 70%); box-shadow: 0 0 0 2px rgba(255,255,255,.12); }
 .ms-c.n1 { color: #74c0fc; } .ms-c.n2 { color: #8ce99a; } .ms-c.n3 { color: #ff8787; } .ms-c.n4 { color: #b197fc; }
 .ms-c.n5 { color: #faa2c1; } .ms-c.n6 { color: #66d9e8; } .ms-c.n7 { color: #e9ecef; } .ms-c.n8 { color: #adb5bd; }
+
+/* ---- real materials ---- */
+.ms-grid { background: #6f6757; border-radius: 6px; gap: 2px; padding: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+.ms-c { border-radius: 3px; background: #b9ae98; box-shadow: inset 2px 2px 0 rgba(255,255,255,.38), inset -2px -2px 0 rgba(0,0,0,.2); }
+.ms-c:hover:not(.o) { background: #c6bba5; }
+.ms-c.o { background: #e9e2d2; box-shadow: none; }
+.ms-c.boom { background: #cf5140; } .ms-c.wrong { background: #e5b5a8; }
+.ms-c .flag { color: #b3261e; text-shadow: none; }
+.ms-c.n1 { color: #1c5fb0; } .ms-c.n2 { color: #2b7a3e; } .ms-c.n3 { color: #c22f28; } .ms-c.n4 { color: #23336e; }
+.ms-c.n5 { color: #7d1f2b; } .ms-c.n6 { color: #0b6b78; } .ms-c.n7 { color: #222; } .ms-c.n8 { color: #6f6a60; }

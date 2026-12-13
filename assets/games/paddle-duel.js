@@ -48,7 +48,7 @@
       state = "over"; var youWin = sL > sR;
       if (mode === "ai" && youWin) GK.store("pd:w", (GK.store("pd:w") || 0) + 1);
       GK.sfx(mode === "ai" && !youWin ? "lose" : "win"); stats();
-      GK.overlay({ title: mode === "ai" ? (youWin ? "You win! 🎉" : "Computer wins") : (youWin ? "Left player wins!" : "Right player wins!"), text: "Final score " + sL + " – " + sR + ".", buttons: [{ label: "Play again", onClick: function () { reset(); state = "play"; } }] });
+      GK.overlay({ title: mode === "ai" ? (youWin ? "You win!" : "Computer wins") : (youWin ? "Left player wins!" : "Right player wins!"), text: "Final score " + sL + " – " + sR + ".", buttons: [{ label: "Play again", onClick: function () { reset(); state = "play"; } }] });
       return;
     }
     serve(who > 0 ? -1 : 1);
@@ -62,7 +62,7 @@
   }
   function draw() {
     // table-tennis table: blue top with light falloff, white lines, net with shadow
-    var bg = ctx.createRadialGradient(W / 2, H * 0.35, 40, W / 2, H / 2, W * 0.7); bg.addColorStop(0, "#1f6fb2"); bg.addColorStop(1, "#0c3a63");
+    var bg = ctx.createRadialGradient(W / 2, H * 0.35, 40, W / 2, H / 2, W * 0.7); bg.addColorStop(0, "#2c6b62"); bg.addColorStop(1, "#1e4c47");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     for (var gy = 0; gy < H; gy += 4) { ctx.fillStyle = "rgba(255,255,255," + (0.012 + (gy % 8 ? 0 : 0.01)) + ")"; ctx.fillRect(0, gy, W, 1); }
     ctx.strokeStyle = "rgba(255,255,255,.85)"; ctx.lineWidth = 4; ctx.strokeRect(10, 10, W - 20, H - 20);
@@ -72,7 +72,7 @@
     ctx.fillStyle = ng; ctx.fillRect(W / 2 - 3, 6, 6, H - 12);
     ctx.fillStyle = "rgba(0,0,0,.18)"; for (var ny = 12; ny < H - 10; ny += 8) ctx.fillRect(W / 2 - 3, ny, 6, 1);
     ctx.fillStyle = "#343a40"; ctx.fillRect(W / 2 - 5, 2, 10, 8); ctx.fillRect(W / 2 - 5, H - 10, 10, 8);
-    ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.font = "800 96px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "rgba(255,255,255,.13)"; ctx.font = "800 96px 'Source Sans 3', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(sL, W / 4, H / 2); ctx.fillText(sR, W * 3 / 4, H / 2);
     paddle(24, L.y, "#ffd43b", "#f59f00"); paddle(W - 24 - PW, Rp.y, "#ff8787", "#e03131");
     trail.forEach(function (t, i) { ctx.fillStyle = "rgba(255,240,200," + (i / trail.length * 0.3) + ")"; ctx.beginPath(); ctx.arc(t.x, t.y, 9 * i / trail.length, 0, 7); ctx.fill(); });
@@ -80,9 +80,9 @@
     var bgr = ctx.createRadialGradient(ball.x - 3, ball.y - 3, 1, ball.x, ball.y, 10); bgr.addColorStop(0, "#fff"); bgr.addColorStop(1, "#ffd8a8");
     ctx.fillStyle = bgr; ctx.beginPath(); ctx.arc(ball.x, ball.y, 9, 0, 7); ctx.fill();
     if (state === "ready") {
-      ctx.fillStyle = "rgba(5,15,30,.72)"; ctx.beginPath(); ctx.roundRect(W / 2 - 190, H / 2 - 50, 380, 100, 18); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif"; ctx.fillText("Click, tap or press Space", W / 2, H / 2 - 14);
-      ctx.font = "600 13px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#b9d4ea";
+      ctx.fillStyle = "rgba(12,24,22,.8)"; ctx.beginPath(); ctx.roundRect(W / 2 - 190, H / 2 - 50, 380, 100, 18); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Source Sans 3', sans-serif"; ctx.fillText("Click, tap or press Space", W / 2, H / 2 - 14);
+      ctx.font = "600 13px 'Source Sans 3', sans-serif"; ctx.fillStyle = "#cfdcd6";
       ctx.fillText(mode === "ai" ? "Move with the mouse, a finger or W / S" : "Left: W / S  ·  Right: ↑ / ↓  ·  or drag each side", W / 2, H / 2 + 18);
     }
   }

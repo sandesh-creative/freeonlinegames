@@ -72,7 +72,7 @@
     return out;
   }
   function burst(x, y, k) { for (var i = 0; i < 8; i++) { var a = Math.random() * 7; pops.push({ x: x, y: y, vx: Math.cos(a) * 3, vy: Math.sin(a) * 3, l: 1, col: COL[k][0] }); } }
-  function over() { state = "over"; GK.sfx("lose"); var b = GK.best("score", score); stats(); GK.overlay({ title: "Game over", text: "The bubbles reached the line. Score " + score + (b.isNew && score ? " — a new best!" : "."), buttons: [{ label: "Play again", onClick: reset }] }); }
+  function over() { state = "over"; GK.sfx("lose"); var b = GK.best("score", score); stats(); GK.overlay({ title: "Game over", text: "The bubbles reached the line. Score " + score + (b.isNew && score ? ", a new best!" : "."), buttons: [{ label: "Play again", onClick: reset }] }); }
   function bubble(x, y, k, s) {
     var g = ctx.createRadialGradient(x - R * 0.35, y - R * 0.4, 2, x, y, R * (s || 1));
     g.addColorStop(0, "#fff"); g.addColorStop(0.18, COL[k][0]); g.addColorStop(1, COL[k][1]);
@@ -95,13 +95,13 @@
     pops.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.l -= 0.04 * dt; }); pops = pops.filter(function (p) { return p.l > 0; });
   }
   function draw() {
-    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#22306a"); bg.addColorStop(0.55, "#152052"); bg.addColorStop(1, "#0a0f2c");
+    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2f5668"); bg.addColorStop(0.55, "#264654"); bg.addColorStop(1, "#1a313c");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     ctx.save(); ctx.globalCompositeOperation = "lighter";
     var tt = performance.now() / 4000;
     for (var ray = 0; ray < 4; ray++) {
       var rx = W * (0.15 + ray * 0.25) + Math.sin(tt + ray) * 20, rg = ctx.createLinearGradient(0, 0, 0, H * 0.8);
-      rg.addColorStop(0, "rgba(140,170,255,.10)"); rg.addColorStop(1, "rgba(140,170,255,0)");
+      rg.addColorStop(0, "rgba(255,255,255,.04)"); rg.addColorStop(1, "rgba(255,255,255,0)");
       ctx.fillStyle = rg; ctx.beginPath(); ctx.moveTo(rx - 18, 0); ctx.lineTo(rx + 18, 0); ctx.lineTo(rx + 70, H * 0.8); ctx.lineTo(rx - 20, H * 0.8); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
@@ -120,16 +120,16 @@
     if (shot) bubble(shot.x, shot.y, shot.k);
     // launcher
     ctx.save(); ctx.translate(sx, sy); ctx.rotate(aim + Math.PI / 2);
-    var cg = ctx.createLinearGradient(-9, 0, 9, 0); cg.addColorStop(0, "#5c6ac4"); cg.addColorStop(0.5, "#dbe4ff"); cg.addColorStop(1, "#5c6ac4");
+    var cg = ctx.createLinearGradient(-9, 0, 9, 0); cg.addColorStop(0, "#7d8a8f"); cg.addColorStop(0.5, "#e8ecec"); cg.addColorStop(1, "#7d8a8f");
     ctx.fillStyle = cg; ctx.beginPath(); ctx.roundRect(-9, -R - 26, 18, 30, 5); ctx.fill(); ctx.restore();
-    var lg = ctx.createRadialGradient(sx, sy - 6, 4, sx, sy, R + 14); lg.addColorStop(0, "#3b4a8f"); lg.addColorStop(1, "#1c2450");
+    var lg = ctx.createRadialGradient(sx, sy - 6, 4, sx, sy, R + 14); lg.addColorStop(0, "#4d6a74"); lg.addColorStop(1, "#2a444e");
     ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(sx, sy, R + 12, 0, 7); ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,.25)"; ctx.lineWidth = 2; ctx.stroke();
     if (!shot && state !== "over") bubble(sx, sy, cur);
-    ctx.fillStyle = "#aab4e6"; ctx.font = "700 12px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillText("NEXT", sx + 80, sy - 22);
+    ctx.fillStyle = "#c3d2d6"; ctx.font = "700 12px 'Source Sans 3', sans-serif"; ctx.textAlign = "center"; ctx.fillText("NEXT", sx + 80, sy - 22);
     bubble(sx + 80, sy, nxt, 0.75);
-    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Plus Jakarta Sans', sans-serif"; ctx.fillText(score, 14, H - 22);
-    if (state === "ready") { ctx.fillStyle = "rgba(10,14,40,.75)"; ctx.beginPath(); ctx.roundRect(W / 2 - 150, H / 2 - 10, 300, 60, 16); ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "700 16px 'Plus Jakarta Sans', sans-serif"; ctx.fillText("Aim and click or tap to shoot", W / 2, H / 2 + 26); }
+    ctx.textAlign = "left"; ctx.fillStyle = "#fff"; ctx.font = "800 20px 'Source Sans 3', sans-serif"; ctx.fillText(score, 14, H - 22);
+    if (state === "ready") { ctx.fillStyle = "rgba(16,28,34,.8)"; ctx.beginPath(); ctx.roundRect(W / 2 - 150, H / 2 - 10, 300, 60, 16); ctx.fill(); ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "700 16px 'Source Sans 3', sans-serif"; ctx.fillText("Aim and click or tap to shoot", W / 2, H / 2 + 26); }
   }
   function loop(now) { var dt = Math.min((now - (last || now)) / 16.67, 2.5); last = now; if (!document.hidden) step(dt); draw(); requestAnimationFrame(loop); }
   function setAim(e) { var r = canvas.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H; aim = Math.atan2(Math.min(y - sy, -15), x - sx); aim = Math.max(-Math.PI + 0.12, Math.min(-0.12, aim)); }

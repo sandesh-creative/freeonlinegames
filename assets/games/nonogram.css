@@ -2,7 +2,7 @@
 .ng {
   --cell: min(calc((min(100vw, 900px) - 120px) / (var(--n) + var(--cr) * .7)), calc((100vh - 300px) / (var(--n) + var(--cc) * .75)), 40px);
   display: grid; grid-template-columns: calc(var(--cr) * var(--cell) * .7) calc(var(--n) * var(--cell)); grid-template-rows: calc(var(--cc) * var(--cell) * .75) calc(var(--n) * var(--cell));
-  padding: 14px; border-radius: 20px; background: linear-gradient(160deg, #262c3b, #171a23); box-shadow: 0 18px 44px rgba(0,0,0,.45); touch-action: none; user-select: none;
+  padding: 14px; border-radius: 8px; background: url(../tex/wood-dark.webp); box-shadow: 0 6px 16px rgba(0,0,0,.4); touch-action: none; user-select: none;
 }
 .ng-cols { display: grid; grid-template-columns: repeat(var(--n), 1fr); align-items: end; }
 .ng-cl { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; padding-bottom: 5px; }
@@ -22,3 +22,7 @@
 .ng-c.err { background: #ff6b6b !important; }
 .ng.won .ng-c.f { animation: ngwin .6s ease; }
 @keyframes ngwin { 50% { filter: brightness(1.5); } }
+
+/* ---- real materials ---- */
+.ng-c.f { background: #39424e; box-shadow: none; }
+.ng-grid { border-radius: 2px; box-shadow: 0 0 0 2px #4a3a28; }

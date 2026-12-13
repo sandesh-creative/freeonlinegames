@@ -90,10 +90,10 @@
       var b = GK.best("score", score); stats();
       if (!won && tiles.some(function (t) { return t.v >= 2048; })) {
         won = true; GK.sfx("win");
-        GK.overlay({ title: "You made 2048! 🎉", text: "Score " + score + ". Keep going for an even bigger tile?", buttons: [{ label: "Keep going" }, { label: "New game", onClick: newGame }] });
+        GK.overlay({ title: "You made 2048!", text: "Score " + score + ". Keep going for an even bigger tile?", buttons: [{ label: "Keep going" }, { label: "New game", onClick: newGame }] });
       } else if (!canMove()) {
         GK.sfx("lose");
-        GK.overlay({ title: "Game over", text: "Final score: " + score + (b.isNew && score > 0 ? " — a new best!" : "."), buttons: [{ label: "Try again", onClick: newGame }, { label: "Undo last move", onClick: undo }] });
+        GK.overlay({ title: "Game over", text: "Final score: " + score + (b.isNew && score > 0 ? ", a new best!" : "."), buttons: [{ label: "Try again", onClick: newGame }, { label: "Undo last move", onClick: undo }] });
       }
     }, 120);
   }

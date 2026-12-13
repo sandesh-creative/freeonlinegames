@@ -3,7 +3,7 @@
 .bd-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: center; }
 .seg2 { display: inline-flex; padding: 3px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
 .seg2 button { border: 0; background: transparent; color: var(--muted); font: 700 .85rem var(--font); height: 32px; padding: 0 13px; border-radius: 9px; cursor: pointer; }
-.seg2 button[aria-pressed="true"] { background: var(--brand); color: #fff; box-shadow: 0 2px 8px rgba(91,124,255,.35); }
+.seg2 button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); }
 .bd-btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: 700 .86rem var(--font); cursor: pointer; }
 .bd-btn:hover { background: var(--surface-2); }
 .bd-btn svg { width: 16px; height: 16px; }
@@ -15,3 +15,7 @@
 .bd-score { display: flex; gap: 10px; }
 .bd-score span { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); font-weight: 800; }
 .bd-score span.turn { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand-soft); }
+
+/* ---- real materials ---- */
+.bd-frame, [data-theme="light"] .bd-frame { background: url(../../tex/wood-dark.webp); border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.14), inset 0 -2px 0 rgba(0,0,0,.25); }
+.seg2 { border-radius: 8px; } .seg2 button { border-radius: 6px; } .bd-btn, .bd-score span { border-radius: 6px; }

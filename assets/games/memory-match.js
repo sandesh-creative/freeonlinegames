@@ -65,7 +65,7 @@
     var best = GK.best("moves-" + size, moves, true);
     stats(); GK.sfx("win");
     setTimeout(function () {
-      GK.overlay({ title: "All pairs found! 🎉", text: moves + " moves in " + GK.time(elapsed) + "." + (best.isNew ? " That's your best on this board!" : ""),
+      GK.overlay({ title: "All pairs found!", text: moves + " moves in " + GK.time(elapsed) + "." + (best.isNew ? " That's your best on this board!" : ""),
         buttons: [{ label: "Play again", onClick: newGame }] });
     }, 500);
   }

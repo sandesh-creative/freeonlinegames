@@ -53,11 +53,11 @@
     state = "over"; deathFlash = 1; GK.sfx("hit");
     var b = GK.best(key(), score); stats();
     setTimeout(function () {
-      GK.overlay({ title: "Game over", text: "You scored " + score + " points" + (b.isNew && score ? " — a new best!" : ".") + " Snake length: " + snake.length + ".",
+      GK.overlay({ title: "Game over", text: "You scored " + score + " points" + (b.isNew && score ? ", a new best!" : ".") + " Snake length: " + snake.length + ".",
         buttons: [{ label: "Play again", onClick: function () { reset(); start(); } }] });
     }, 450);
   }
-  function win() { state = "over"; GK.best(key(), score); GK.sfx("win"); GK.overlay({ title: "You filled the board! 🎉", text: "Score " + score, buttons: [{ label: "Play again", onClick: reset }] }); }
+  function win() { state = "over"; GK.best(key(), score); GK.sfx("win"); GK.overlay({ title: "You filled the board!", text: "Score " + score, buttons: [{ label: "Play again", onClick: reset }] }); }
 
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
   var boardImg = null;
@@ -97,12 +97,12 @@
     // snake body: thick rounded path (skip segments that wrapped across the board)
     ctx.lineCap = "round"; ctx.lineJoin = "round";
     ctx.strokeStyle = "rgba(0,0,0,.18)"; ctx.lineWidth = CS * 0.78; pathBody(2);
-    var grad = ctx.createLinearGradient(0, 0, W, H); grad.addColorStop(0, "#4c6ef5"); grad.addColorStop(1, "#7048e8");
+    var grad = ctx.createLinearGradient(0, 0, W, H); grad.addColorStop(0, "#3f6ea8"); grad.addColorStop(1, "#2f5585");
     ctx.strokeStyle = grad; ctx.lineWidth = CS * 0.72; pathBody(0);
     ctx.strokeStyle = "rgba(255,255,255,.22)"; ctx.lineWidth = CS * 0.18; pathBody(-3);
     ctx.fillStyle = "rgba(255,255,255,.16)";
     for (var si = 2; si < snake.length; si += 2) { ctx.beginPath(); ctx.arc(snake[si].x * CS + CS / 2, snake[si].y * CS + CS / 2 + 2, CS * 0.1, 0, 7); ctx.fill(); }
-    ctx.fillStyle = "#3b5bdb"; ctx.beginPath(); ctx.arc(snake[0].x * CS + CS / 2, snake[0].y * CS + CS / 2, CS * 0.46, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2f5585"; ctx.beginPath(); ctx.arc(snake[0].x * CS + CS / 2, snake[0].y * CS + CS / 2, CS * 0.46, 0, 7); ctx.fill();
     // eyes
     var hd = snake[0], cx = hd.x * CS + CS / 2, cy = hd.y * CS + CS / 2, ex = dir.y !== 0 ? 5 : 0, ey = dir.x !== 0 ? 5 : 0;
     [-1, 1].forEach(function (k) {
@@ -113,7 +113,7 @@
     if (eatPulse > 0) { ctx.strokeStyle = "rgba(255,255,255," + eatPulse * 0.6 + ")"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, CS * (1.6 - eatPulse), 0, Math.PI * 2); ctx.stroke(); }
     if (deathFlash > 0) { ctx.fillStyle = "rgba(220,38,38," + deathFlash * 0.35 + ")"; ctx.fillRect(0, 0, W, H); }
     if (state === "ready") banner("Press an arrow key or swipe to start");
-    if (state === "pause") banner("Paused — press P to continue");
+    if (state === "pause") banner("Paused, press P to continue");
   }
   function pathBody(dy) {
     ctx.beginPath();
@@ -127,7 +127,7 @@
   }
   function banner(text) {
     ctx.fillStyle = "rgba(10,14,22,.62)"; rr(W / 2 - 190, H / 2 - 30, 380, 60, 16); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.font = "700 18px 'Plus Jakarta Sans', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#fff"; ctx.font = "700 18px 'Source Sans 3', system-ui, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText(text, W / 2, H / 2);
   }
   function loop(now) {

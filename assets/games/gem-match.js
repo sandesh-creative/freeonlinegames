@@ -46,7 +46,7 @@
     if (!m.length) {
       busy = false;
       if (moves <= 0) return end();
-      if (!hasMove()) { GK.toast("No moves left — shuffling"); shuffle(); }
+      if (!hasMove()) { GK.toast("No moves left, shuffling"); shuffle(); }
       return;
     }
     combo++;
@@ -70,7 +70,7 @@
   }
   function end() {
     var b = GK.best("score", score); GK.sfx("win"); stats();
-    GK.overlay({ title: "Out of moves", text: "You scored " + score + " points" + (b.isNew && score ? " — a new best!" : ". Best: " + b.best + "."), buttons: [{ label: "Play again", onClick: reset }] });
+    GK.overlay({ title: "Out of moves", text: "You scored " + score + " points" + (b.isNew && score ? ", a new best!" : ". Best: " + b.best + "."), buttons: [{ label: "Play again", onClick: reset }] });
   }
   function gem(k, x, y, s) {
     var r = CS * 0.38 * s, c = COL[k];
@@ -109,7 +109,7 @@
     ctx.restore();
   }
   function draw(dt) {
-    var bg = ctx.createRadialGradient(W / 2, H * 0.4, 20, W / 2, H / 2, W * 0.8); bg.addColorStop(0, "#3b2a6e"); bg.addColorStop(1, "#130e2a");
+    var bg = ctx.createRadialGradient(W / 2, H * 0.4, 20, W / 2, H / 2, W * 0.8); bg.addColorStop(0, "#4a3a2c"); bg.addColorStop(1, "#2a2018");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) { ctx.fillStyle = (r + c) % 2 ? "rgba(255,255,255,.05)" : "rgba(255,255,255,.09)"; ctx.beginPath(); ctx.roundRect(c * CS + 2, r * CS + 2, CS - 4, CS - 4, 10); ctx.fill(); }
     if (sel) { ctx.strokeStyle = "#fff"; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(sel[1] * CS + 3, sel[0] * CS + 3, CS - 6, CS - 6, 10); ctx.stroke(); }
@@ -122,7 +122,7 @@
     }
     fx.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.3 * dt; p.l -= 0.035 * dt; ctx.globalAlpha = Math.max(p.l, 0); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, 3.5, 0, 7); ctx.fill(); });
     fx = fx.filter(function (p) { return p.l > 0; });
-    pops.forEach(function (p) { p.y -= 0.8 * dt; p.l -= 0.02 * dt; ctx.globalAlpha = Math.max(p.l, 0); ctx.font = "800 26px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.strokeText(p.t, p.x, p.y); ctx.fillStyle = "#fff"; ctx.fillText(p.t, p.x, p.y); });
+    pops.forEach(function (p) { p.y -= 0.8 * dt; p.l -= 0.02 * dt; ctx.globalAlpha = Math.max(p.l, 0); ctx.font = "800 26px 'Source Sans 3', sans-serif"; ctx.textAlign = "center"; ctx.lineWidth = 5; ctx.strokeStyle = "rgba(0,0,0,.5)"; ctx.strokeText(p.t, p.x, p.y); ctx.fillStyle = "#fff"; ctx.fillText(p.t, p.x, p.y); });
     pops = pops.filter(function (p) { return p.l > 0; });
     ctx.globalAlpha = 1;
   }

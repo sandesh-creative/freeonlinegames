@@ -239,7 +239,7 @@
       var b = GK.best("time", elapsed, true);
       stats(); GK.sfx("win"); autoBtn.hidden = true;
       setTimeout(function () {
-        GK.overlay({ title: "You won! 🎉", text: "Finished in " + GK.time(elapsed) + " with " + moves + " moves." + (b.isNew ? " That is a new best time!" : ""),
+        GK.overlay({ title: "You won!", text: "Finished in " + GK.time(elapsed) + " with " + moves + " moves." + (b.isNew ? " That is a new best time!" : ""),
           buttons: [{ label: "Play again", onClick: newGame }] });
       }, 400);
     }

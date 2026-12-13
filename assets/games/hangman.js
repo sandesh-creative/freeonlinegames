@@ -52,7 +52,7 @@
       GK.store("hm:streak", streak);
       draw();
       setTimeout(function () {
-        GK.overlay({ title: solved ? "You got it! 🎉" : "Out of lives", text: "The word was <b>" + word + "</b>." + (solved ? " Streak: " + streak + "." : ""), buttons: [{ label: "Next word", onClick: start }] });
+        GK.overlay({ title: solved ? "You got it!" : "Out of lives", text: "The word was <b>" + word + "</b>." + (solved ? " Streak: " + streak + "." : ""), buttons: [{ label: "Next word", onClick: start }] });
       }, 600);
       return;
     }

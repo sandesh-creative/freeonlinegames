@@ -45,7 +45,7 @@
     }).slice(0, 8);
     active = -1;
     box.innerHTML = hits.length ? hits.map(function (g) {
-      return '<a href="' + BASE + g.slug + '/"><img src="' + BASE + 'assets/thumbs/' + g.slug + '.svg" alt="" width="48" height="30">' + g.name + "</a>";
+      return '<a href="' + BASE + g.slug + '/"><img src="' + BASE + 'assets/thumbs/' + g.slug + '.webp" alt="" width="48" height="30">' + g.name + "</a>";
     }).join("") : '<div class="none">No games found for “' + q.replace(/[<>&"]/g, "") + '”</div>';
     box.classList.add("open");
   }
@@ -93,7 +93,7 @@
     if (recent.length) {
       recentGrid.innerHTML = recent.map(function (g) {
         return '<a class="tile" href="' + BASE + g.slug + '/" aria-label="Play ' + g.name + '"><img src="' + BASE + "assets/thumbs/" + g.slug +
-          '.svg" alt="' + g.name + '" width="320" height="200" loading="lazy"><span class="tt">' + g.name + "</span></a>";
+          '.webp" alt="' + g.name + '" width="320" height="200" loading="lazy"><span class="tt">' + g.name + "</span></a>";
       }).join("");
       document.getElementById("recent").hidden = false;
     }

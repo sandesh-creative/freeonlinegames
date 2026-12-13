@@ -15,3 +15,7 @@
   box-shadow: 0 0 0 8px #3b2f4f, 0 0 0 10px rgba(255,255,255,.08), 0 26px 56px rgba(0,0,0,.5); }
 .ws-c:hover { color: #4c6ef5; }
 .ws-words li { background: linear-gradient(180deg, var(--surface-2), var(--surface)); }
+
+/* ---- real materials ---- */
+.ws-board { border-radius: 4px; background: #f6f0df; box-shadow: 0 0 0 10px #8a5c36, 0 8px 18px 8px rgba(0,0,0,.35); margin: 10px; }
+.ws-words li { background: var(--surface); border-radius: 5px; letter-spacing: .02em; }

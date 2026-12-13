@@ -20,8 +20,7 @@
     moves = 0; solved = false; started = false; clearInterval(timer);
     for (i = 1; i < size * size; i++) {
       var t = document.createElement("button"); t.className = "sp-t"; t.textContent = i; t.dataset.v = i;
-      var hue = 225 + (i - 1) / (size * size - 1) * 110;
-      t.style.background = "linear-gradient(160deg, hsl(" + hue + ",80%,64%), hsl(" + (hue + 12) + ",70%,48%))";
+      t.style.backgroundPosition = -(i * 97 % 420) + "px " + -(i * 61 % 420) + "px";
       board.appendChild(t);
     }
     place(); stats();
@@ -49,7 +48,7 @@
       solved = true; clearInterval(timer); GK.sfx("win");
       var secs = Math.round((Date.now() - startT) / 1000), b = GK.best("moves-" + size, moves, true); GK.best("time-" + size, secs, true);
       board.classList.add("done");
-      setTimeout(function () { board.classList.remove("done"); GK.overlay({ title: "Solved! 🎉", text: size + "×" + size + " in " + moves + " moves and " + GK.time(secs) + (b.isNew ? " — fewest moves yet!" : "."), buttons: [{ label: "Play again", onClick: setup }] }); }, 700);
+      setTimeout(function () { board.classList.remove("done"); GK.overlay({ title: "Solved!", text: size + "×" + size + " in " + moves + " moves and " + GK.time(secs) + (b.isNew ? ", fewest moves yet!" : "."), buttons: [{ label: "Play again", onClick: setup }] }); }, 700);
     }
   }
   board.addEventListener("click", function (e) { var t = e.target.closest(".sp-t"); if (t) tap(tiles.indexOf(+t.dataset.v)); });

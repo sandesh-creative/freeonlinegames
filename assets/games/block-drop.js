@@ -4,7 +4,7 @@
   var COLS = 10, ROWS = 20, CS = 30, PW = 150, W = COLS * CS + PW, H = ROWS * CS;
   var SHAPES = { I: [[0, 1], [1, 1], [2, 1], [3, 1]], O: [[1, 0], [2, 0], [1, 1], [2, 1]], T: [[1, 0], [0, 1], [1, 1], [2, 1]], S: [[1, 0], [2, 0], [0, 1], [1, 1]],
     Z: [[0, 0], [1, 0], [1, 1], [2, 1]], J: [[0, 0], [0, 1], [1, 1], [2, 1]], L: [[2, 0], [0, 1], [1, 1], [2, 1]] };
-  var COLOR = { I: "#22b8cf", O: "#fcc419", T: "#be4bdb", S: "#40c057", Z: "#fa5252", J: "#4c6ef5", L: "#fd7e14" };
+  var COLOR = { I: "#3aa0b5", O: "#e6b33a", T: "#9a5aa8", S: "#5c9e57", Z: "#cf4f43", J: "#4470b0", L: "#dd8236" };
   var area = GK.area;
   area.innerHTML = '<div class="arc"><canvas aria-label="Block Drop game"></canvas><div class="bdp-pad"><button data-k="left">◀</button><button data-k="rot">⟳</button><button data-k="right">▶</button><button data-k="down">▼</button><button data-k="drop">⤓</button></div></div>';
   var canvas = area.querySelector("canvas"), ctx = canvas.getContext("2d");
@@ -46,7 +46,7 @@
   function spawn() { cur = piece(next); next = take(); if (!fits(cur.cells, cur.x, cur.y)) over(); stats(); }
   function over() {
     state = "over"; GK.sfx("lose"); var b = GK.best("score", score); stats();
-    GK.overlay({ title: "Game over", text: score + " points, " + lines + " lines" + (b.isNew && score ? " — a new best!" : "."), buttons: [{ label: "Play again", onClick: function () { reset(); state = "play"; } }] });
+    GK.overlay({ title: "Game over", text: score + " points, " + lines + " lines" + (b.isNew && score ? ", a new best!" : "."), buttons: [{ label: "Play again", onClick: function () { reset(); state = "play"; } }] });
   }
   function act(k) {
     if (state === "ready") { state = "play"; GK.hideOverlay(); }
@@ -67,9 +67,9 @@
   }
   function shade(hex, k) { k = k || 0.62; var n = parseInt(hex.slice(1), 16); return "rgb(" + ((n >> 16) * k | 0) + "," + (((n >> 8) & 255) * k | 0) + "," + ((n & 255) * k | 0) + ")"; }
   function draw() {
-    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1a1f3a"); bg.addColorStop(1, "#0b0d1a");
+    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2b2824"); bg.addColorStop(1, "#1d1b18");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    var gl = ctx.createRadialGradient(COLS * CS / 2, H * 0.3, 10, COLS * CS / 2, H * 0.3, H * 0.7); gl.addColorStop(0, "rgba(92,124,250,.14)"); gl.addColorStop(1, "rgba(92,124,250,0)");
+    var gl = ctx.createRadialGradient(COLS * CS / 2, H * 0.3, 10, COLS * CS / 2, H * 0.3, H * 0.7); gl.addColorStop(0, "rgba(255,240,210,.05)"); gl.addColorStop(1, "rgba(255,240,210,0)");
     ctx.fillStyle = gl; ctx.fillRect(0, 0, COLS * CS, H);
     for (var y = 0; y < ROWS; y++) for (var x = 0; x < COLS; x++) { ctx.fillStyle = "rgba(255,255,255,.035)"; ctx.beginPath(); ctx.roundRect(x * CS + 2, y * CS + 2, CS - 4, CS - 4, 4); ctx.fill(); }
     for (var r = 0; r < ROWS; r++) for (var c = 0; c < COLS; c++) if (grid[r][c]) cell(c * CS, r * CS, grid[r][c]);
@@ -80,24 +80,24 @@
       cur.cells.forEach(function (p) { if (p[1] + cur.y >= 0) cell((p[0] + cur.x) * CS, (p[1] + cur.y) * CS, cur.t); });
     }
     var px = COLS * CS;
-    var pgr = ctx.createLinearGradient(px, 0, px + PW, 0); pgr.addColorStop(0, "#1f2542"); pgr.addColorStop(1, "#171b31");
+    var pgr = ctx.createLinearGradient(px, 0, px + PW, 0); pgr.addColorStop(0, "#35302a"); pgr.addColorStop(1, "#2e2a25");
     ctx.fillStyle = pgr; ctx.fillRect(px, 0, PW, H);
     ctx.fillStyle = "rgba(255,255,255,.06)"; ctx.fillRect(px, 0, 1, H);
-    ctx.fillStyle = "#8f97ab"; ctx.font = "700 12px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "left";
+    ctx.fillStyle = "#b3a996"; ctx.font = "700 12px 'Source Sans 3', sans-serif"; ctx.textAlign = "left";
     ctx.fillText("NEXT", px + 18, 30);
     ctx.fillStyle = "rgba(255,255,255,.05)"; ctx.beginPath(); ctx.roundRect(px + 14, 40, PW - 28, 90, 12); ctx.fill();
     var ns = SHAPES[next], w = Math.max.apply(null, ns.map(function (p) { return p[0]; })) + 1, h = Math.max.apply(null, ns.map(function (p) { return p[1]; })) + 1;
     ns.forEach(function (p) { cell(px + PW / 2 - w * CS * 0.8 / 2 + p[0] * CS * 0.8, 85 - h * CS * 0.8 / 2 + p[1] * CS * 0.8, next); });
     [["SCORE", score], ["LINES", lines], ["LEVEL", lvl]].forEach(function (s, i) {
-      ctx.fillStyle = "#8f97ab"; ctx.font = "700 12px 'Plus Jakarta Sans', sans-serif"; ctx.fillText(s[0], px + 18, 175 + i * 64);
-      ctx.fillStyle = "#fff"; ctx.font = "800 24px 'Plus Jakarta Sans', sans-serif"; ctx.fillText(s[1], px + 18, 203 + i * 64);
+      ctx.fillStyle = "#b3a996"; ctx.font = "700 12px 'Source Sans 3', sans-serif"; ctx.fillText(s[0], px + 18, 175 + i * 64);
+      ctx.fillStyle = "#fff"; ctx.font = "800 24px 'Source Sans 3', sans-serif"; ctx.fillText(s[1], px + 18, 203 + i * 64);
     });
-    ctx.fillStyle = "#5c6580"; ctx.font = "600 11px 'Plus Jakarta Sans', sans-serif";
+    ctx.fillStyle = "#8d8473"; ctx.font = "600 11px 'Source Sans 3', sans-serif";
     ["← → move", "↑ rotate", "↓ soft drop", "Space hard drop"].forEach(function (t, i) { ctx.fillText(t, px + 18, 430 + i * 20); });
     if (state === "ready") {
-      ctx.fillStyle = "rgba(10,14,30,.75)"; ctx.beginPath(); ctx.roundRect(30, H / 2 - 40, COLS * CS - 60, 80, 16); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif"; ctx.fillText("Press any key or tap", COLS * CS / 2, H / 2 - 4);
-      ctx.font = "600 13px 'Plus Jakarta Sans', sans-serif"; ctx.fillStyle = "#c5cff5"; ctx.fillText("to start dropping blocks", COLS * CS / 2, H / 2 + 20);
+      ctx.fillStyle = "rgba(20,16,12,.82)"; ctx.beginPath(); ctx.roundRect(30, H / 2 - 40, COLS * CS - 60, 80, 16); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 18px 'Source Sans 3', sans-serif"; ctx.fillText("Press any key or tap", COLS * CS / 2, H / 2 - 4);
+      ctx.font = "600 13px 'Source Sans 3', sans-serif"; ctx.fillStyle = "#d8cfbe"; ctx.fillText("to start dropping blocks", COLS * CS / 2, H / 2 + 20);
     }
   }
   function step(dt) {

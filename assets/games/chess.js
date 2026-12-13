@@ -325,7 +325,7 @@
     var txt;
     if (over) txt = over;
     else if (thinking) txt = "Computer is thinking…";
-    else txt = (state.turn === "w" ? "White" : "Black") + " to move" + (checkSq > -1 ? " — check!" : "");
+    else txt = (state.turn === "w" ? "White" : "Black") + " to move" + (checkSq > -1 ? ", check!" : "");
     statusEl.textContent = txt;
     statusEl.classList.toggle("end", !!over);
     // moves
@@ -357,9 +357,9 @@
     var k = posKey(state); keys[k] = (keys[k] || 0) + 1;
     legalNow = legal(state);
     GK.sfx(m.cap !== "." ? "place" : "move");
-    if (!legalNow.length) over = inCheck(state, state.turn) ? "Checkmate — " + (state.turn === "w" ? "Black" : "White") + " wins!" : "Stalemate — it's a draw.";
+    if (!legalNow.length) over = inCheck(state, state.turn) ? "Checkmate. " + (state.turn === "w" ? "Black" : "White") + " wins!" : "Stalemate, it's a draw.";
     else if (state.half >= 100) over = "Draw by the fifty-move rule.";
-    else if (insufficient(state.b)) over = "Draw — not enough pieces to checkmate.";
+    else if (insufficient(state.b)) over = "Draw, not enough pieces to checkmate.";
     else if (keys[k] >= 3) over = "Draw by threefold repetition.";
     render();
     if (over) finish();
@@ -371,7 +371,7 @@
     if (youWon) { GK.store("chess:wins", (GK.store("chess:wins") || 0) + 1); GK.sfx("win"); }
     else if (youLost) GK.sfx("lose");
     setTimeout(function () {
-      GK.overlay({ title: youWon ? "You won! 🎉" : youLost ? "Checkmate" : "Game over", text: over, buttons: [{ label: "New game", onClick: newGame }, { label: "View board" }] });
+      GK.overlay({ title: youWon ? "You won!" : youLost ? "Checkmate" : "Game over", text: over, buttons: [{ label: "New game", onClick: newGame }, { label: "View board" }] });
     }, 500);
   }
   function maybeAI() {

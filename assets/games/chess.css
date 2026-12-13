@@ -43,3 +43,5 @@
 .ch-sq:hover .pc { transform: translateY(-4%) scale(1.04); }
 .ch-sq.sel { background: linear-gradient(135deg, #9fd38a, #7fb86a) !important; }
 .ch-panel { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border-radius: 18px; box-shadow: var(--shadow); }
+.ch-board { grid-template-rows: repeat(8, minmax(0, 1fr)); border-radius: 10px; }
+.ch-panel { background: var(--surface); border-radius: 8px; }

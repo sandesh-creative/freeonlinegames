@@ -95,7 +95,7 @@
       GK.sfx(youWin === false ? "lose" : "win");
       if (mode === "ai") { var key = youWin ? "ck:w" : "ck:l"; GK.store(key, (GK.store(key) || 0) + 1); }
       stats();
-      GK.overlay({ title: mode === "ai" ? (youWin ? "You win! 🎉" : "Computer wins") : (turn === -1 ? "Red wins!" : "Black wins!"), text: mode === "ai" ? (youWin ? "Great game on " + level + "." : "Try again or pick an easier level.") : "Well played, both of you.", buttons: [{ label: "Play again", onClick: reset }] });
+      GK.overlay({ title: mode === "ai" ? (youWin ? "You win!" : "Computer wins") : (turn === -1 ? "Red wins!" : "Black wins!"), text: mode === "ai" ? (youWin ? "Great game on " + level + "." : "Try again or pick an easier level.") : "Well played, both of you.", buttons: [{ label: "Play again", onClick: reset }] });
     } else if (quiet >= 80) { over = true; GK.overlay({ title: "Draw", text: "40 moves each without a capture.", buttons: [{ label: "Play again", onClick: reset }] }); }
   }
   function stats() {
@@ -112,7 +112,7 @@
       s.innerHTML = p ? '<span class="pc ' + (p > 0 ? "red" : "blk") + (Math.abs(p) === 2 ? " king" : "") + '"></span>' : "";
     }
     statusEl.innerHTML = over ? "" : busy ? "Computer is thinking…" : '<span class="chip-dot" style="background:' + (turn > 0 ? "#e03131" : "#222") + '"></span>' +
-      (mode === "ai" ? "Your move (Red)" : (turn > 0 ? "Red" : "Black") + " to move") + (mustJump ? " — you must capture" : "");
+      (mode === "ai" ? "Your move (Red)" : (turn > 0 ? "Red" : "Black") + " to move") + (mustJump ? ", you must capture" : "");
     stats();
   }
   el.addEventListener("click", function (e) {
@@ -121,7 +121,7 @@
     var k = +s.dataset.i, ms = moves(B, turn);
     if (sel >= 0) { var m = ms.filter(function (x) { return x.path[0] === sel && x.path[x.path.length - 1] === k; })[0]; if (m) return play(m); }
     if (B[k] && Math.sign(B[k]) === turn && ms.some(function (x) { return x.path[0] === k; })) { sel = k; GK.sfx("click"); }
-    else { if (B[k] && Math.sign(B[k]) === turn && ms.length && ms[0].caps.length) GK.toast("A capture is available — you must take it"); sel = -1; }
+    else { if (B[k] && Math.sign(B[k]) === turn && ms.length && ms[0].caps.length) GK.toast("A capture is available, you must take it"); sel = -1; }
     draw();
   });
   area.querySelector(".bd-bar").addEventListener("click", function (e) {

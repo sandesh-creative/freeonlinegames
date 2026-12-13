@@ -13,7 +13,7 @@
     newMover(); stats();
   }
   function stats() { GK.stats({ Height: score, Best: Math.max(GK.best("score") || 0, score), Perfect: perfect }); }
-  function color(i, l) { return "hsl(" + ((hue0 + i * 9) % 360) + ",70%," + (l || 60) + "%)"; }
+  function color(i, l) { return "hsl(" + ((hue0 + i * 9) % 360) + ",48%," + (l || 60) + "%)"; }
   function newMover() {
     var top = tower[tower.length - 1], fromLeft = tower.length % 2 === 0;
     mover = { x: fromLeft ? -top.w * 0.5 : W - top.w * 0.5, w: top.w, dir: fromLeft ? 1 : -1, sp: Math.min(2.6 + tower.length * 0.09, 7.5) };
@@ -36,7 +36,7 @@
   }
   function over() {
     state = "over"; GK.sfx("lose"); var b = GK.best("score", score); stats();
-    setTimeout(function () { GK.overlay({ title: "Tower complete", text: "Your tower is " + score + " blocks tall" + (b.isNew && score ? " — a new record!" : ". Best: " + b.best + "."), buttons: [{ label: "Build again", onClick: function () { reset(); state = "play"; } }] }); }, 600);
+    setTimeout(function () { GK.overlay({ title: "Tower complete", text: "Your tower is " + score + " blocks tall" + (b.isNew && score ? ", a new record!" : ". Best: " + b.best + "."), buttons: [{ label: "Build again", onClick: function () { reset(); state = "play"; } }] }); }, 600);
   }
   function step(dt) {
     var target = Math.max(0, tower.length * BH - 300); cam += (target - cam) * Math.min(1, 0.08 * dt);
@@ -54,7 +54,7 @@
   for (var cx0 = -10; cx0 < W; ) { var bw = 26 + Math.random() * 40; city.push({ x: cx0, w: bw, h: 40 + Math.random() * 110 }); cx0 += bw + 2; }
   function block(x, y, w, i, c) {
     var hue = c ? null : (hue0 + i * 9) % 360;
-    function hc(l) { return c ? c : "hsl(" + hue + ",68%," + l + "%)"; }
+    function hc(l) { return c ? c : "hsl(" + hue + ",46%," + l + "%)"; }
     // top face
     ctx.fillStyle = hc(72); ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + D, y - D); ctx.lineTo(x + w + D, y - D); ctx.lineTo(x + w, y); ctx.closePath(); ctx.fill();
     // side face
@@ -67,8 +67,8 @@
     ctx.fillStyle = "rgba(0,0,0,.12)"; ctx.fillRect(x, y + BH - 2, w, 2);
   }
   function draw() {
-    var hh = (hue0 + 200 + tower.length * 3) % 360;
-    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "hsl(" + hh + ",55%,12%)"); g.addColorStop(0.6, "hsl(" + (hh + 30) + ",50%,26%)"); g.addColorStop(1, "hsl(" + (hh + 60) + ",60%,46%)");
+    var hh = 208;
+    var g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "hsl(212,40%,17%)"); g.addColorStop(0.6, "hsl(205,32%,34%)"); g.addColorStop(1, "hsl(28,48%,60%)");
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     var sf = Math.min(1, cam / 600 + 0.35);
     starsBg.forEach(function (st) { ctx.fillStyle = "rgba(255,255,255," + (0.6 * sf) + ")"; ctx.beginPath(); ctx.arc(st.x, (st.y + cam * 0.05) % H, st.r, 0, 7); ctx.fill(); });
@@ -77,7 +77,7 @@
     // distant city silhouette (parallax)
     ctx.save(); ctx.translate(0, cam * 0.35);
     city.forEach(function (b, i) {
-      ctx.fillStyle = "hsla(" + hh + ",40%,8%,.85)"; ctx.fillRect(b.x, H - 86 - b.h, b.w, b.h + 200);
+      ctx.fillStyle = "hsla(212,22%,16%,.9)"; ctx.fillRect(b.x, H - 86 - b.h, b.w, b.h + 200);
       ctx.fillStyle = "rgba(255,214,120,.35)";
       for (var wy = H - 80 - b.h; wy < H - 90; wy += 12) for (var wx = b.x + 5; wx < b.x + b.w - 6; wx += 9) if ((wx * 7 + wy * 3 + i) % 5 === 0) ctx.fillRect(wx, wy, 3, 5);
     });
@@ -95,9 +95,9 @@
     }
     ctx.restore();
     ctx.save(); ctx.shadowBlur = 18; ctx.shadowColor = "rgba(0,0,0,.4)";
-    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 68px 'Plus Jakarta Sans', sans-serif"; ctx.fillText(score, W / 2, 100); ctx.restore();
-    if (flash > 0.3) { ctx.fillStyle = "rgba(255,236,153," + flash + ")"; ctx.font = "800 18px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillText("PERFECT!", W / 2, 132); }
-    if (state === "ready") { ctx.fillStyle = "#fff"; ctx.font = "700 17px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center"; ctx.fillText("Tap or press Space to drop", W / 2, 140); }
+    ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "800 68px 'Source Sans 3', sans-serif"; ctx.fillText(score, W / 2, 100); ctx.restore();
+    if (flash > 0.3) { ctx.fillStyle = "rgba(255,236,153," + flash + ")"; ctx.font = "800 18px 'Source Sans 3', sans-serif"; ctx.textAlign = "center"; ctx.fillText("PERFECT!", W / 2, 132); }
+    if (state === "ready") { ctx.fillStyle = "#fff"; ctx.font = "700 17px 'Source Sans 3', sans-serif"; ctx.textAlign = "center"; ctx.fillText("Tap or press Space to drop", W / 2, 140); }
   }
   function loop(now) { var dt = Math.min((now - (last || now)) / 16.67, 2.5); last = now; if (!document.hidden) step(dt); draw(); requestAnimationFrame(loop); }
   canvas.addEventListener("pointerdown", function (e) { e.preventDefault(); drop(); });

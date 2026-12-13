@@ -41,5 +41,5 @@
 .su-cell.bad { color: #e03131; background: #fff0f0; }
 .su-notes { color: #7b8198; }
 .su-pad button, .su-tools button { background: linear-gradient(180deg, var(--surface-2), var(--surface)); box-shadow: 0 2px 0 rgba(0,0,0,.25); border-radius: 12px; }
-.su-pad button { color: #8fa4ff; }
+.su-pad button { color: var(--brand); }
 .su-pad button:active, .su-tools button:active { transform: translateY(2px); box-shadow: none; }

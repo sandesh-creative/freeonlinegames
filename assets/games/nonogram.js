@@ -49,7 +49,7 @@
       done = Date.now() - startT; clearInterval(timer); GK.sfx("win");
       var secs = Math.round(done / 1000), b = GK.best("time-" + size, secs, true);
       root.classList.add("won"); stats();
-      setTimeout(function () { root.classList.remove("won"); GK.overlay({ title: "Picture complete! 🎉", text: size + "×" + size + " solved in " + GK.time(secs) + (b.isNew ? " — your best time!" : "."), buttons: [{ label: "New puzzle", onClick: setup }] }); }, 700);
+      setTimeout(function () { root.classList.remove("won"); GK.overlay({ title: "Picture complete!", text: size + "×" + size + " solved in " + GK.time(secs) + (b.isNew ? ", your best time!" : "."), buttons: [{ label: "New puzzle", onClick: setup }] }); }, 700);
     }
   }
   root.addEventListener("contextmenu", function (e) { if (e.target.closest(".ng-c")) e.preventDefault(); });

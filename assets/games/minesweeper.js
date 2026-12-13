@@ -109,7 +109,7 @@
     flags = M;
     var b = GK.best("time-" + levelSel.value, elapsed, true);
     stats(); GK.sfx("win");
-    GK.overlay({ title: "You cleared the field! 🎉", text: LEVELS[levelSel.value].name + " in " + GK.time(elapsed) + "." + (b.isNew ? " New best time!" : ""),
+    GK.overlay({ title: "You cleared the field!", text: LEVELS[levelSel.value].name + " in " + GK.time(elapsed) + "." + (b.isNew ? " New best time!" : ""),
       buttons: [{ label: "Play again", onClick: newGame }] });
   }
 

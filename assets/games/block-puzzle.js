@@ -127,7 +127,7 @@
       over = true;
       var b = GK.best("score", score); stats(); GK.sfx("lose");
       setTimeout(function () {
-        GK.overlay({ title: "No more space", text: "Final score: " + score + (b.isNew && score ? " — a new best!" : "."), buttons: [{ label: "Play again", onClick: newGame }] });
+        GK.overlay({ title: "No more space", text: "Final score: " + score + (b.isNew && score ? ", a new best!" : "."), buttons: [{ label: "Play again", onClick: newGame }] });
       }, 400);
     } else GK.best("score", score);
   }

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
   var W = 480, H = 620, COLS = 10, BW = 42, BH = 18, BX = 30, BY = 80;
-  var COLORS = ["#ff6b6b", "#ff922b", "#fcc419", "#51cf66", "#22b8cf", "#5c7cfa", "#cc5de8"];
+  var COLORS = ["#c9503f", "#d9813a", "#dcb04a", "#6d9a58", "#4a93a3", "#4a6fa5", "#8f5b86"];
   var LEVELS = [
     ["..........", "1111111111", "2222222222", "3333333333", "4444444444", "5555555555"],
     ["1........1", "21......12", "321....123", "4321..1234", "5432112345", "6666666666"],
@@ -103,24 +103,24 @@
   }
   function over() {
     state = "over"; var b = GK.best("score", score); stats(); GK.sfx("lose");
-    GK.overlay({ title: "Game over", text: "You reached level " + (level + 1) + " with " + score + " points" + (b.isNew && score ? " — a new best!" : "."),
+    GK.overlay({ title: "Game over", text: "You reached level " + (level + 1) + " with " + score + " points" + (b.isNew && score ? ", a new best!" : "."),
       buttons: [{ label: "Play again", onClick: reset }] });
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
   function draw() {
-    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#1b1f45"); bg.addColorStop(0.6, "#11142e"); bg.addColorStop(1, "#080a18");
+    var bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#2d2a27"); bg.addColorStop(0.6, "#262320"); bg.addColorStop(1, "#1c1a18");
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-    var glow = ctx.createRadialGradient(W / 2, 120, 10, W / 2, 120, W * 0.8); glow.addColorStop(0, "rgba(132,94,247,.22)"); glow.addColorStop(1, "rgba(132,94,247,0)");
+    var glow = ctx.createRadialGradient(W / 2, 120, 10, W / 2, 120, W * 0.8); glow.addColorStop(0, "rgba(255,235,200,.07)"); glow.addColorStop(1, "rgba(255,235,200,0)");
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
     // perspective floor grid
-    ctx.strokeStyle = "rgba(116,143,252,.12)"; ctx.lineWidth = 1;
+    ctx.strokeStyle = "rgba(255,255,255,0)"; ctx.lineWidth = 1;
     var hz = H * 0.55;
     for (var gx = -6; gx <= 6; gx++) { ctx.beginPath(); ctx.moveTo(W / 2 + gx * 18, hz); ctx.lineTo(W / 2 + gx * 120, H); ctx.stroke(); }
     for (var gi = 0; gi < 9; gi++) { var gy = hz + Math.pow(gi / 8, 2) * (H - hz); ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
     var hb = ctx.createLinearGradient(0, 0, 0, 40); hb.addColorStop(0, "rgba(255,255,255,.09)"); hb.addColorStop(1, "rgba(255,255,255,.03)");
     ctx.fillStyle = hb; ctx.fillRect(0, 0, W, 40); ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(0, 40, W, 1);
-    ctx.font = "700 14px 'Plus Jakarta Sans', system-ui, sans-serif"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "#c9d1ff"; ctx.textAlign = "left"; ctx.fillText("LEVEL " + (level + 1), 14, 20);
+    ctx.font = "700 14px 'Source Sans 3', system-ui, sans-serif"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#e3dccd"; ctx.textAlign = "left"; ctx.fillText("LEVEL " + (level + 1), 14, 20);
     ctx.textAlign = "center"; ctx.fillText(score, W / 2, 20);
     ctx.textAlign = "right"; ctx.fillStyle = "#ff6b8b"; ctx.fillText("❤".repeat(Math.max(lives, 0)), W - 14, 20);
     bricks.forEach(function (br) {
@@ -134,27 +134,27 @@
       if (br.steel && br.hp < br.max) { ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(br.x + 10, br.y + 3); ctx.lineTo(br.x + 18, br.y + 10); ctx.lineTo(br.x + 14, br.y + 16); if (br.hp < 2) { ctx.moveTo(br.x + 28, br.y + 2); ctx.lineTo(br.x + 24, br.y + 12); } ctx.stroke(); }
     });
     drops.forEach(function (d) {
-      var col = { wide: "#5c7cfa", multi: "#cc5de8", life: "#ff6b6b", slow: "#20c997" }[d.t];
+      var col = { wide: "#4a6fa5", multi: "#8f5b86", life: "#ff6b6b", slow: "#20c997" }[d.t];
       ctx.save(); ctx.shadowBlur = 14; ctx.shadowColor = col; ctx.fillStyle = col; rr(d.x - 16, d.y - 9, 32, 18, 9); ctx.fill(); ctx.restore();
       ctx.fillStyle = "rgba(255,255,255,.35)"; rr(d.x - 12, d.y - 7, 24, 5, 2.5); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "800 11px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#fff"; ctx.font = "800 11px 'Source Sans 3', sans-serif"; ctx.textAlign = "center";
       ctx.fillText({ wide: "↔", multi: "×3", life: "❤", slow: "◷" }[d.t], d.x, d.y + 1);
     });
     parts.forEach(function (p) { ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
     ctx.globalAlpha = 1;
-    var pg = ctx.createLinearGradient(0, pad.y, 0, pad.y + 14); pg.addColorStop(0, "#e7ecff"); pg.addColorStop(1, "#8da2fb");
-    ctx.save(); ctx.shadowBlur = 22; ctx.shadowColor = "rgba(116,143,252,.9)";
+    var pg = ctx.createLinearGradient(0, pad.y, 0, pad.y + 14); pg.addColorStop(0, "#f1ece0"); pg.addColorStop(1, "#c2b79f");
+    ctx.save(); ctx.shadowBlur = 6; ctx.shadowColor = "rgba(0,0,0,.5)";
     ctx.fillStyle = pg; rr(pad.x - pad.w / 2, pad.y, pad.w, 14, 7); ctx.fill(); ctx.restore();
-    ctx.fillStyle = "#4263eb"; rr(pad.x - pad.w / 2 + 6, pad.y + 9, pad.w - 12, 3, 1.5); ctx.fill();
+    ctx.fillStyle = "#8a7f69"; rr(pad.x - pad.w / 2 + 6, pad.y + 9, pad.w - 12, 3, 1.5); ctx.fill();
     ctx.fillStyle = "#ffd43b"; rr(pad.x - pad.w / 2 + 2, pad.y + 3, 6, 8, 3); ctx.fill(); rr(pad.x + pad.w / 2 - 8, pad.y + 3, 6, 8, 3); ctx.fill();
     balls.forEach(function (b) {
       var g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r);
-      g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#c5d0ff");
-      if (b.vx || b.vy) { var sp = Math.hypot(b.vx, b.vy) || 1; for (var t = 1; t <= 5; t++) { ctx.fillStyle = "rgba(197,208,255," + (0.18 - t * 0.03) + ")"; ctx.beginPath(); ctx.arc(b.x - b.vx / sp * t * 5, b.y - b.vy / sp * t * 5, b.r * (1 - t * 0.12), 0, 7); ctx.fill(); } }
+      g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#d9d3c6");
+      if (b.vx || b.vy) { var sp = Math.hypot(b.vx, b.vy) || 1; for (var t = 1; t <= 5; t++) { ctx.fillStyle = "rgba(240,232,215," + (0.18 - t * 0.03) + ")"; ctx.beginPath(); ctx.arc(b.x - b.vx / sp * t * 5, b.y - b.vy / sp * t * 5, b.r * (1 - t * 0.12), 0, 7); ctx.fill(); } }
       ctx.save(); ctx.shadowBlur = 16; ctx.shadowColor = "#fff"; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.restore();
     });
     if (state === "ready") {
-      ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 16px 'Plus Jakarta Sans', sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 16px 'Source Sans 3', sans-serif"; ctx.textAlign = "center";
       ctx.fillText("Click, tap or press Space to launch", W / 2, H - 100);
     }
   }

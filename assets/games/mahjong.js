@@ -151,7 +151,7 @@
       won = true; clearInterval(timer);
       var b = GK.best("time", elapsed, true);
       GK.sfx("win"); stats();
-      GK.overlay({ title: "Board cleared! 🎉", text: "You matched all 144 tiles in " + GK.time(elapsed) + "." + (b.isNew ? " New best time!" : ""),
+      GK.overlay({ title: "Board cleared!", text: "You matched all 144 tiles in " + GK.time(elapsed) + "." + (b.isNew ? " New best time!" : ""),
         buttons: [{ label: "Play again", onClick: newGame }] });
     } else if (!freePairs().length) {
       GK.overlay({ title: "No more matches", text: "There are no free pairs left. Shuffle the remaining tiles or undo a move.",

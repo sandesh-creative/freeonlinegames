@@ -96,7 +96,7 @@
   function win() {
     done = Date.now() - startT; clearInterval(timer);
     var secs = Math.round(done / 1000), b = GK.best("time-" + level, secs, true); GK.sfx("win");
-    setTimeout(function () { GK.overlay({ title: "All words found! 🎉", text: theme + " · " + level + " in " + GK.time(secs) + (b.isNew ? " — your best time!" : "."), buttons: [{ label: "New puzzle", onClick: function () { build(sel.value); } }] }); }, 500);
+    setTimeout(function () { GK.overlay({ title: "All words found!", text: theme + " · " + level + " in " + GK.time(secs) + (b.isNew ? ", your best time!" : "."), buttons: [{ label: "New puzzle", onClick: function () { build(sel.value); } }] }); }, 500);
   }
   area.querySelector('[data-g="level"]').addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; level = b.dataset.v; GK.store("ws:level", level); build(sel.value); });
   sel.addEventListener("change", function () { build(sel.value); });

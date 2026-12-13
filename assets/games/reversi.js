@@ -64,7 +64,7 @@
     turn = -turn;
     if (!legal(B, turn).length) {
       if (!legal(B, -turn).length) { over = true; draw(); return end(); }
-      GK.toast((turn === 1 ? (mode === "ai" ? "You have" : "Black has") : (mode === "ai" ? "Computer has" : "White has")) + " no move — pass");
+      GK.toast((turn === 1 ? (mode === "ai" ? "You have" : "Black has") : (mode === "ai" ? "Computer has" : "White has")) + " no move, pass");
       turn = -turn;
     }
     draw();
@@ -72,7 +72,7 @@
   }
   function end() {
     var b = B.filter(function (v) { return v === 1; }).length, w = B.filter(function (v) { return v === -1; }).length;
-    var title = b === w ? "It's a draw" : mode === "ai" ? (b > w ? "You win! 🎉" : "Computer wins") : (b > w ? "Black wins!" : "White wins!");
+    var title = b === w ? "It's a draw" : mode === "ai" ? (b > w ? "You win!" : "Computer wins") : (b > w ? "Black wins!" : "White wins!");
     if (mode === "ai" && b > w) GK.store("rv:w", (GK.store("rv:w") || 0) + 1);
     GK.sfx(mode === "ai" && w > b ? "lose" : "win");
     GK.overlay({ title: title, text: "Final score " + b + " – " + w + ".", buttons: [{ label: "Play again", onClick: reset }] });
@@ -89,7 +89,7 @@
     var sc = area.querySelector(".bd-score");
     sc.querySelector(".b b").textContent = b; sc.querySelector(".w b").textContent = w;
     sc.querySelector(".b").classList.toggle("turn", !over && turn === 1); sc.querySelector(".w").classList.toggle("turn", !over && turn === -1);
-    statusEl.textContent = over ? "Game over" : busy ? "Computer is thinking…" : mode === "ai" ? "Your move — you are Black" : (turn > 0 ? "Black" : "White") + " to move";
+    statusEl.textContent = over ? "Game over" : busy ? "Computer is thinking…" : mode === "ai" ? "Your move, you are Black" : (turn > 0 ? "Black" : "White") + " to move";
     var o = { Black: b, White: w }; if (mode === "ai") o.Wins = GK.store("rv:w") || 0; GK.stats(o);
   }
   el.addEventListener("click", function (e) {

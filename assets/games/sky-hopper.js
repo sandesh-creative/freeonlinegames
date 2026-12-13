@@ -33,7 +33,7 @@
     var b = GK.best("score", score); stats();
     setTimeout(function () {
       var medal = score >= 40 ? "🏆 Gold" : score >= 20 ? "🥈 Silver" : score >= 10 ? "🥉 Bronze" : "";
-      GK.overlay({ title: "Game over", text: "Score " + score + (b.isNew && score ? " — new best!" : " · Best " + b.best) + (medal ? "<br>" + medal + " medal" : ""),
+      GK.overlay({ title: "Game over", text: "Score " + score + (b.isNew && score ? ", new best!" : " · Best " + b.best) + (medal ? "<br>" + medal + " medal" : ""),
         buttons: [{ label: "Fly again", onClick: function () { reset(); } }] });
     }, 650);
   }
@@ -122,12 +122,12 @@
     ctx.restore();
     // score
     if (state !== "ready") {
-      ctx.font = "800 54px 'Plus Jakarta Sans', system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.font = "800 54px 'Source Sans 3', system-ui, sans-serif"; ctx.textAlign = "center";
       ctx.lineWidth = 7; ctx.strokeStyle = "rgba(15,30,60,.55)"; ctx.strokeText(score, W / 2, 86);
       ctx.fillStyle = "#fff"; ctx.fillText(score, W / 2, 86);
     } else {
       ctx.fillStyle = "rgba(10,20,40,.55)"; rr(W / 2 - 130, 380, 260, 56, 16); ctx.fill();
-      ctx.fillStyle = "#fff"; ctx.font = "700 18px 'Plus Jakarta Sans', system-ui, sans-serif"; ctx.textAlign = "center";
+      ctx.fillStyle = "#fff"; ctx.font = "700 18px 'Source Sans 3', system-ui, sans-serif"; ctx.textAlign = "center";
       ctx.fillText("Tap or press Space to fly", W / 2, 414);
     }
     if (flash > 0) { ctx.fillStyle = "rgba(255,255,255," + flash + ")"; ctx.fillRect(-20, -20, W + 40, H + 40); flash -= 0.08; }
