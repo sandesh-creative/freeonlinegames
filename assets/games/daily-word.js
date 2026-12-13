@@ -54,8 +54,15 @@
   var ORDER = GK.shuffle(ANSWERS.slice(), GK.rng(20260101));
 
   var area = GK.area;
-  area.innerHTML = '<div class="dw"><div class="dw-modes"><button class="btn sm ghost" data-m="daily">Daily</button><button class="btn sm ghost" data-m="practice">Practice</button></div>' +
+  var opt = GK.options([
+    { k: "mode", label: "Word", o: [["daily", "Today's word"], ["practice", "Practice"]], d: "daily", restart: true, note: "The daily word is the same for everybody. Practice has no limit." },
+    { k: "hard", label: "Hard mode", note: "Letters you have found must be used in every later guess", t: "toggle", d: false },
+    { k: "contrast", label: "High-contrast colours", note: "Orange and blue in place of green and yellow", t: "toggle", d: false, on: look }
+  ]);
+  function look() { area.classList.toggle("hc", opt("contrast")); }
+  area.innerHTML = '<div class="dw"><div class="bd-bar"><span class="seg2"></span></div>' +
     '<div class="dw-board" role="grid" aria-label="Guesses"></div><div class="dw-kb"></div></div>';
+  GK.quick(area.querySelector(".seg2"), "mode"); look();
   var boardEl = area.querySelector(".dw-board"), kbEl = area.querySelector(".dw-kb");
   var rows = [], tiles = [], keys = {};
   for (var r = 0; r < 6; r++) {
@@ -68,7 +75,7 @@
     line.split("").forEach(function (ch) {
       var k = document.createElement("button"); k.type = "button"; k.className = "dw-key";
       if (ch === "+") { k.textContent = "Enter"; k.className += " wide"; k.dataset.k = "Enter"; }
-      else if (ch === "-") { k.innerHTML = "⌫"; k.className += " wide"; k.dataset.k = "Backspace"; k.setAttribute("aria-label", "Delete"); }
+      else if (ch === "-") { k.innerHTML = "Delete"; k.className += " wide"; k.dataset.k = "Backspace"; k.setAttribute("aria-label", "Delete"); }
       else { k.textContent = ch; k.dataset.k = ch; keys[ch] = k; }
       kr.appendChild(k);
     });
@@ -79,7 +86,6 @@
 
   function load(m) {
     mode = m;
-    area.querySelectorAll("[data-m]").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.m === mode ? "true" : "false"); });
     if (mode === "daily") {
       answer = ORDER[(GK.dayNumber() - 1 + ORDER.length * 100) % ORDER.length];
       var saved = GK.store("dw:today");
@@ -133,11 +139,19 @@
     var r = guesses.length;
     for (var c = 0; c < 5; c++) { tiles[r][c].textContent = current[c] || ""; tiles[r][c].className = "dw-tile" + (current[c] ? " filled" : ""); }
   }
+  function missing(w) { // hard mode: what the last guess showed must be used again
+    var g = guesses[guesses.length - 1]; if (!g) return "";
+    var res = score(g), need = {}, i;
+    for (i = 0; i < 5; i++) { if (res[i] === "g" && w[i] !== g[i]) return "Letter " + (i + 1) + " must be " + g[i].toUpperCase(); if (res[i] !== "x") need[g[i]] = (need[g[i]] || 0) + 1; }
+    for (var k in need) if (w.split(k).length - 1 < need[k]) return "Your guess must use " + k.toUpperCase();
+    return "";
+  }
   function plausible(w) { return /[aeiouy]/.test(w) && !/(.)\1\1/.test(w); }
   function submit() {
     var r = guesses.length, row = rows[r];
     if (current.length < 5) { shake(row); GK.toast("Not enough letters"); return; }
     if (!VALID[current] && !plausible(current)) { shake(row); GK.toast("Not in word list"); return; }
+    var miss = opt("hard") && missing(current); if (miss) { shake(row); GK.toast(miss); return; }
     guesses.push(current);
     var res = score(current), g = current;
     current = ""; busy = true;
@@ -172,10 +186,10 @@
   }
   function showResult() {
     var win = guesses[guesses.length - 1] === answer;
-    var title = win ? ["Genius!", "Magnificent!", "Impressive!", "Splendid!", "Great!", "Phew!"][guesses.length - 1] : "The word was " + answer.toUpperCase();
+    var title = win ? "You found it: " + answer.toUpperCase() : "The word was " + answer.toUpperCase();
     var ov = GK.overlay({
-      title: title, text: win ? "You found <b>" + answer.toUpperCase() + "</b> in " + guesses.length + " " + (guesses.length === 1 ? "guess" : "guesses") + "." : "Better luck next time!",
-      buttons: (mode === "daily" ? [{ label: "Share result", keep: true, onClick: share }] : []).concat([{ label: mode === "daily" ? "Play practice" : "Next word", onClick: function () { load("practice"); } }])
+      title: title, text: win ? guesses.length + (guesses.length === 1 ? " guess" : " guesses") + (opt("hard") ? " in hard mode" : "") : "All six guesses are used.",
+      buttons: (mode === "daily" ? [{ label: "Share result", keep: true, onClick: share }] : []).concat([{ label: mode === "daily" ? "Play practice" : "Next word", onClick: function () { if (opt("mode") === "practice") load("practice"); else GK.setOpt("mode", "practice"); } }])
     });
     if (mode === "daily") {
       var s = stats(), max = Math.max.apply(null, s.dist.concat([1]));
@@ -205,14 +219,13 @@
   }
 
   kbEl.addEventListener("click", function (e) { var k = e.target.closest(".dw-key"); if (k) { type(k.dataset.k); k.blur(); } });
-  area.querySelector(".dw-modes").addEventListener("click", function (e) { var b = e.target.closest("[data-m]"); if (b) { GK.hideOverlay(); load(b.dataset.m); } });
   window.addEventListener("keydown", function (e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.target.tagName === "INPUT" || GK.overlayOpen()) return;
     if (e.key === "Enter" && e.target.tagName === "BUTTON") e.preventDefault();
     if (e.key === "Enter" || e.key === "Backspace" || /^[a-zA-Z]$/.test(e.key)) type(e.key.length === 1 ? e.key.toLowerCase() : e.key);
   });
   window.addEventListener("resize", size);
-  GK.onRestart(function () { load(mode === "daily" ? "daily" : "practice"); });
-  window.__dw = { answers: ANSWERS, extra: EXTRA, answer: function () { return answer; } };
-  load("daily");
+  GK.onRestart(function () { GK.hideOverlay(); load(opt("mode")); });
+  window.__dw = { answers: ANSWERS, extra: EXTRA, answer: function () { return answer; }, guess: function (w) { w.split("").forEach(type); type("Enter"); return guesses.length; } };
+  load(opt("mode"));
 })();

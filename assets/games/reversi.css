@@ -1,23 +1,11 @@
-.rv-board { grid-template-columns: repeat(8, 1fr); gap: 3px; width: min(540px, calc(100vw - 70px), calc(100vh - 330px)); min-width: 280px; aspect-ratio: 1; padding: 3px; border-radius: 10px; background: #0b3d27; }
-.rv-sq { background: radial-gradient(circle at 50% 40%, #23915a, #1a7a4a); border-radius: 4px; display: grid; place-items: center; position: relative; }
-.rv-sq.can { cursor: pointer; }
-.rv-sq.can::after { content: ""; width: 26%; height: 26%; border-radius: 50%; background: rgba(0,0,0,.28); }
-.rv-sq.can:hover::after { width: 70%; height: 70%; background: rgba(0,0,0,.22); }
-.rv-sq.last { box-shadow: inset 0 0 0 2px rgba(255, 214, 92, .9); }
-.rv-d { width: 80%; height: 80%; border-radius: 50%; display: block; box-shadow: 0 3px 5px rgba(0,0,0,.45); }
-.bd-score .rv-d { width: 18px; height: 18px; }
-.rv-d.blk { background: radial-gradient(circle at 35% 30%, #5a5a5a, #111 70%); }
-.rv-d.wht { background: radial-gradient(circle at 35% 30%, #fff, #d6d6d6 70%); }
-.rv-d.flip { animation: rvflip .35s ease; }
-@keyframes rvflip { 0% { transform: scaleX(1); } 50% { transform: scaleX(0); } 100% { transform: scaleX(1); } }
-
-/* ---- premium: wooden frame, felt squares, 3D discs ---- */
-.game-reversi .bd-frame { padding: 16px; border-radius: 22px; background: linear-gradient(145deg, #8a5a32, #5b3518 60%, #3f2410);
-  box-shadow: 0 26px 56px rgba(0,0,0,.55), inset 0 2px 0 rgba(255,220,170,.35), inset 0 -3px 0 rgba(0,0,0,.35); }
-.rv-board { background: #0a3320; padding: 4px; gap: 2px; border-radius: 8px; box-shadow: inset 0 3px 10px rgba(0,0,0,.6); }
-.rv-sq { border-radius: 3px; background: radial-gradient(circle at 50% 35%, #2aa065, #17784a 80%); box-shadow: inset 0 1px 0 rgba(255,255,255,.08); }
-.rv-d { width: 82%; height: 82%; box-shadow: 0 4px 0 rgba(0,0,0,.35), 0 6px 10px rgba(0,0,0,.4); }
-.rv-d.blk { background: radial-gradient(circle at 35% 28%, #6b6f78 0, #2a2d33 35%, #0b0c0f 75%); box-shadow: 0 4px 0 #000, 0 6px 10px rgba(0,0,0,.45), inset 0 -3px 6px rgba(255,255,255,.08); }
-.rv-d.wht { background: radial-gradient(circle at 35% 28%, #fff 0, #f1f3f5 40%, #c9ced6 80%); box-shadow: 0 4px 0 #9aa1ad, 0 6px 10px rgba(0,0,0,.4); }
-.rv-sq.can::after { background: rgba(255,255,255,.22); width: 22%; height: 22%; }
-.rv-sq.can:hover::after { background: rgba(255,255,255,.14); }
+.rv-board { --sq: #1f7a4c; --ln: #0f4a2c; grid-template-columns: repeat(8, 1fr); gap: 2px; padding: 2px; width: min(560px, calc(100vw - 48px), calc(100vh - 445px)); min-width: 290px; aspect-ratio: 1; border-radius: 3px; background: var(--ln); }
+.rv-board[data-board="blue"] { --sq: #2f5f86; --ln: #1b3b56; } .rv-board[data-board="wood"] { --sq: #b5834f; --ln: #7c5229; }
+.rv-sq { background: var(--sq); border: 0; padding: 0; display: grid; place-items: center; position: relative; min-width: 0; aspect-ratio: 1; }
+.rv-sq.can { cursor: pointer; } .rv-sq.can::after { content: ""; width: 24%; height: 24%; border-radius: 50%; background: rgba(0,0,0,.3); }
+.rv-sq.can:hover::after { width: 72%; height: 72%; background: rgba(0,0,0,.2); }
+.rv-sq.last { box-shadow: inset 0 0 0 3px rgba(255, 220, 120, .9); } .rv-sq:focus-visible { outline-offset: -3px; border-radius: 0; }
+.rv-d { width: 82%; height: 82%; border-radius: 50%; display: block; margin-top: -3px; }
+.rv-d.blk { background: radial-gradient(circle at 35% 28%, #57514a, #26221e 60%); box-shadow: 0 3px 0 #efe8da, 0 5px 6px rgba(0,0,0,.4); }
+.rv-d.wht { background: radial-gradient(circle at 35% 28%, #fffdf7, #e6dfd0 70%); box-shadow: 0 3px 0 #26221e, 0 5px 6px rgba(0,0,0,.4); }
+.bd-score .rv-d { width: 18px; height: 18px; margin: 0; box-shadow: none; border: 1px solid #8a8072; }
+.rv-d.flip { animation: rvflip .35s ease; } @keyframes rvflip { 50% { transform: scaleX(0); } }

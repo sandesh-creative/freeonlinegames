@@ -1,26 +1,11 @@
+.game-four-in-a-row { --p1: #d23b32; --p1d: #97231c; --p2: #f0bd3c; --p2d: #b98517; } .game-four-in-a-row[data-discs="gw"] { --p1: #3c8a55; --p1d: #235a35; --p2: #f2e8d2; --p2d: #b7a886; } .game-four-in-a-row[data-discs="bo"] { --p1: #9cc6e6; --p1d: #5d8fb5; --p2: #e08a2e; --p2d: #a35c14; }
 .c4-wrap { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.c4-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; }
-.c4-bar select { height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; padding: 0 8px; }
-.c4-status { font-weight: 700; display: flex; align-items: center; gap: 8px; }
-.c4-status .disc { width: 18px; height: 18px; border-radius: 50%; }
-.c4-board { position: relative; background: #2f5bea; border-radius: 16px; padding: 10px; display: grid; grid-template-columns: repeat(7, var(--cell)); gap: 0; box-shadow: var(--shadow-lg); touch-action: manipulation; }
-.c4-col { display: grid; grid-template-rows: repeat(6, var(--cell)); cursor: pointer; border-radius: 10px; }
-.c4-col:hover, .c4-col.kb { background: rgba(255,255,255,.12); }
+.c4-status { font-weight: 600; display: flex; align-items: center; gap: 9px; min-height: 26px; } .c4-status .disc { width: 18px; height: 18px; border-radius: 50%; }
+.c4-board { background: #2b57a8; border-radius: 10px; padding: 12px; display: grid; grid-template-columns: repeat(7, var(--cell)); box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.2), inset 0 -4px 0 rgba(0,0,0,.22); touch-action: manipulation; }
+.c4-col { display: grid; grid-template-rows: repeat(6, var(--cell)); cursor: pointer; border-radius: 6px; overflow: hidden; } .c4-col:hover, .c4-col.kb { background: rgba(255,255,255,.13); }
 .c4-cell { display: grid; place-items: center; }
-.c4-cell span { width: 80%; height: 80%; border-radius: 50%; background: var(--surface-2); box-shadow: inset 0 3px 6px rgba(0,0,0,.25); }
-.c4-cell span.r { background: #e03131; box-shadow: inset 0 -4px 0 rgba(0,0,0,.18); }
-.c4-cell span.y { background: #fcc419; box-shadow: inset 0 -4px 0 rgba(0,0,0,.14); }
-.c4-cell span.drop { animation: c4drop .35s cubic-bezier(.5, 0, .75, 0); }
-.c4-cell span.win { outline: 4px solid #fff; outline-offset: -2px; }
-@keyframes c4drop { from { transform: translateY(calc(var(--fall) * -1)); } to { transform: translateY(0); } }
-.disc.r { background: #e03131; } .disc.y { background: #fcc419; }
-
-/* ---- premium look ---- */
-.c4-board { background: linear-gradient(160deg, #4263eb, #2b3fae); box-shadow: 0 20px 48px rgba(0,0,0,.5), inset 0 2px 0 rgba(255,255,255,.2), inset 0 -6px 0 rgba(0,0,0,.2); border-radius: 22px; padding: 14px; }
-.c4-cell span { background: #11162a; box-shadow: inset 0 5px 10px rgba(0,0,0,.6); }
-.c4-cell span.r, .disc.r { background: radial-gradient(circle at 35% 30%, #ff8787, #c92a2a 70%); box-shadow: inset 0 -4px 0 rgba(0,0,0,.2), 0 2px 4px rgba(0,0,0,.3); }
-.c4-cell span.y, .disc.y { background: radial-gradient(circle at 35% 30%, #ffe066, #f08c00 75%); box-shadow: inset 0 -4px 0 rgba(0,0,0,.16), 0 2px 4px rgba(0,0,0,.3); }
-
-/* ---- real materials ---- */
-.c4-board { background: #2b57a8; border-radius: 10px; box-shadow: 0 6px 16px rgba(0,0,0,.4), inset 0 2px 0 rgba(255,255,255,.2), inset 0 -4px 0 rgba(0,0,0,.2); }
-.c4-cell span { background: #191512; }
+.c4-cell span { width: 82%; height: 82%; border-radius: 50%; background: #191512; box-shadow: inset 0 4px 7px rgba(0,0,0,.6); }
+.c4-cell span.r, .disc.r { background: var(--p1); box-shadow: inset 0 0 0 calc(var(--cell, 60px) * .07) var(--p1d), inset 0 0 0 calc(var(--cell, 60px) * .1) rgba(255,255,255,.16); }
+.c4-cell span.y, .disc.y { background: var(--p2); box-shadow: inset 0 0 0 calc(var(--cell, 60px) * .07) var(--p2d), inset 0 0 0 calc(var(--cell, 60px) * .1) rgba(255,255,255,.2); } .c4-status .disc { box-shadow: none; }
+.c4-cell span.drop { animation: c4drop .38s cubic-bezier(.5, 0, .75, 0); } .c4-cell span.win { outline: 4px solid #fff; outline-offset: -2px; }
+@keyframes c4drop { from { transform: translateY(calc(var(--fall) * -1)); } }

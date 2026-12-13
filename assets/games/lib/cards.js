@@ -1,13 +1,8 @@
-/* shared playing-card helpers (Spider, FreeCell) */
+/* Playing cards: drawing, dragging, looks and saved games. Used by Solitaire, Spider and FreeCell. */
 (function () {
   "use strict";
   var SUITS = ["♠", "♥", "♣", "♦"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
   var NAMES = ["spades", "hearts", "clubs", "diamonds"];
-  function svg(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; }
-  var ICON = { undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
-    bulb: svg('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'),
-    bolt: svg('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>'),
-    deal: svg('<rect x="3" y="6" width="12" height="15" rx="2"/><path d="M8 3h11a2 2 0 0 1 2 2v13"/>') };
   var PIPS = {
     2: [[50, 16], [50, 84]], 3: [[50, 16], [50, 50], [50, 84]],
     4: [[30, 16], [70, 16], [30, 84], [70, 84]], 5: [[30, 16], [70, 16], [50, 50], [30, 84], [70, 84]],
@@ -30,7 +25,7 @@
     var el = document.createElement("div");
     el.className = "c " + (s % 2 ? "red" : "blk");
     el.innerHTML = faceHTML(r, s);
-    el.dataset.id = id;
+    el.dataset.id = id; el.dataset.s = s;
     el.dataset.label = RANKS[r] + " of " + NAMES[s];
     return { id: id, r: r, s: s, red: s % 2 === 1, up: true, el: el };
   }
@@ -66,5 +61,22 @@
     board.addEventListener("pointerup", end);
     board.addEventListener("pointercancel", function () { if (st) { base.forEach(function (b) { b.k.el.classList.remove("drag"); }); st = null; opts.cancel(); } });
   }
-  window.Cards = { SUITS: SUITS, RANKS: RANKS, ICON: ICON, faceHTML: faceHTML, make: make, pos: pos, drag: drag };
+  /* settings every card game has; pass the game's own ones first */
+  function options(own, stats) {
+    var area = GK.area;
+    function look() { area.dataset.back = GK.opt("back"); area.dataset.table = GK.opt("table"); area.classList.toggle("four", GK.opt("four")); }
+    var opt = GK.options(own.concat([
+      { k: "back", label: "Card back", o: [["burgundy", "Burgundy", "#8b1e2d"], ["navy", "Navy", "#27446b"], ["forest", "Forest", "#2d5a3c"], ["kraft", "Kraft", "#b58a5a"]], d: "burgundy", on: look },
+      { k: "table", label: "Table", o: [["green", "Green", "#1f6242"], ["red", "Red", "#6d2630"], ["blue", "Blue", "#244a6b"], ["charcoal", "Grey", "#43403b"]], d: GK.slug === "spider-solitaire" ? "red" : GK.slug === "freecell" ? "blue" : "green", on: look },
+      { k: "four", label: "Four suit colours", note: "Clubs green, diamonds blue", t: "toggle", d: false, on: look },
+      { k: "timer", label: "Show the timer", t: "toggle", d: true, on: function () { stats(); } }
+    ]));
+    look();
+    return opt;
+  }
+  /* a snapshot holds card objects; on disk it holds their numbers */
+  function pack(x) { return Array.isArray(x) ? x.map(pack) : x && x.el ? { c: x.id } : x && typeof x === "object" ? Object.keys(x).reduce(function (o, k) { o[k] = pack(x[k]); return o; }, {}) : x; }
+  function unpack(x, cards) { return Array.isArray(x) ? x.map(function (y) { return unpack(y, cards); }) : x && typeof x === "object" ? ("c" in x ? cards[x.c] : Object.keys(x).reduce(function (o, k) { o[k] = unpack(x[k], cards); return o; }, {})) : x; }
+  function saved(v) { return v === undefined ? GK.store("save:" + GK.slug) : GK.store("save:" + GK.slug, v); }
+  window.Cards = { SUITS: SUITS, RANKS: RANKS, make: make, pos: pos, drag: drag, options: options, pack: pack, unpack: unpack, saved: saved };
 })();

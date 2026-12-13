@@ -1,57 +1,31 @@
 /* Klondike Solitaire */
 (function () {
   "use strict";
-  var area = GK.area;
-  var SUITS = ["♠", "♥", "♣", "♦"], RANKS = ["", "A", "2", "3", "4", "5", "6", "7", "8", "9", "10", "J", "Q", "K"];
-  var draw = GK.store("sol:draw") === 3 ? 3 : 1;
-  function svg(p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + p + "</svg>"; }
-  var ICON = { undo: svg('<path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/>'),
-    bulb: svg('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>'),
-    bolt: svg('<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>') };
-  /* pip positions (x%, y%) for number cards, like a real deck */
-  var PIPS = {
-    1: [[50, 50]], 2: [[50, 16], [50, 84]], 3: [[50, 16], [50, 50], [50, 84]],
-    4: [[30, 16], [70, 16], [30, 84], [70, 84]], 5: [[30, 16], [70, 16], [50, 50], [30, 84], [70, 84]],
-    6: [[30, 16], [70, 16], [30, 50], [70, 50], [30, 84], [70, 84]],
-    7: [[30, 16], [70, 16], [50, 33], [30, 50], [70, 50], [30, 84], [70, 84]],
-    8: [[30, 16], [70, 16], [50, 33], [30, 50], [70, 50], [50, 67], [30, 84], [70, 84]],
-    9: [[30, 16], [70, 16], [30, 38], [70, 38], [50, 50], [30, 62], [70, 62], [30, 84], [70, 84]],
-    10: [[30, 16], [70, 16], [50, 27], [30, 38], [70, 38], [30, 62], [70, 62], [50, 73], [30, 84], [70, 84]]
-  };
-  function faceHTML(r, s) {
-    var sym = SUITS[s], ix = '<span class="ix">' + RANKS[r] + "<i>" + sym + "</i></span>";
-    var body;
-    if (r === 1) body = '<div class="ace">' + sym + "</div>";
-    else if (r > 10) body = '<div class="court"><b>' + RANKS[r] + "</b><i>" + sym + "</i><em>" + ["Jack", "Queen", "King"][r - 11] + "</em></div>";
-    else body = '<div class="pips">' + PIPS[r].map(function (p) {
-      return '<i style="left:' + p[0] + "%;top:" + p[1] + "%" + (p[1] > 55 ? ";transform:translate(-50%,-50%) rotate(180deg)" : "") + '">' + sym + "</i>";
-    }).join("") + "</div>";
-    return ix + body + '<span class="ix br">' + RANKS[r] + "<i>" + sym + "</i></span>" + '<span class="mini">' + sym + "</span>";
-  }
-
+  var C = window.Cards, area = GK.area, SUITS = C.SUITS;
+  area.classList.add("felt");
+  var opt = C.options([
+    { k: "draw", label: "Draw", o: [[1, "1 card"], [3, "3 cards"]], d: 1, restart: true },
+    { k: "score", label: "Scoring", o: [["std", "Standard"], ["vegas", "Vegas"], ["none", "None"]], d: "std", restart: true,
+      note: "Vegas: the deck costs 52, each card home pays 5, and the stock can only be used once (three times with Draw 3)" },
+    { k: "auto", label: "Move cards home by themselves", note: "Only cards you can no longer need", t: "toggle", d: false, on: function () { if (tab) autoHome(); } }
+  ], function () { if (tab) stats(); });
   area.innerHTML =
     '<div class="sol-bar">' +
     '<span class="seg" role="group" aria-label="Draw mode"><button data-draw="1">Draw 1</button><button data-draw="3">Draw 3</button></span>' +
-    '<span class="sol-acts"><button class="auto" data-act="auto" hidden>' + ICON.bolt + 'Auto finish</button>' +
-    '<button data-act="undo">' + ICON.undo + '<span>Undo</span></button><button data-act="hint">' + ICON.bulb + '<span>Hint</span></button></span></div>' +
+    '<span class="sol-acts"><button class="auto" data-act="auto" hidden>' + GK.icon.auto + "Finish</button>" + GK.tool("undo", "Undo") + GK.tool("redo", "Redo") + GK.tool("hint", "Hint") + "</span></div>" +
     '<div class="sol-board"></div>';
   var bar = area.querySelector(".sol-bar"), board = area.querySelector(".sol-board");
   var autoBtn = bar.querySelector('[data-act="auto"]');
 
   /* ---------- state ---------- */
-  var cards = [], stock, waste, found, tab, history, moves, started, startTime, elapsed, won, busy = false, timer = 0;
+  var cards = [], stock, waste, found, tab, score, passes, moves, started, startTime, elapsed, won, busy = false, timer = 0;
   var L = {}; // layout numbers
   var slots = {};
 
   for (var i = 0; i < 52; i++) {
-    var s = Math.floor(i / 13), r = (i % 13) + 1;
-    var el = document.createElement("div");
-    el.className = "c " + (s % 2 ? "red" : "blk");
-    el.dataset.id = i;
-    el.innerHTML = faceHTML(r, s);
-    el.dataset.label = RANKS[r] + " of " + ["spades", "hearts", "clubs", "diamonds"][s];
-    cards.push({ id: i, s: s, r: r, red: s % 2 === 1, up: false, el: el });
+    var c0 = C.make(i, (i % 13) + 1, Math.floor(i / 13)); c0.up = false; cards.push(c0);
   }
+  var hist = GK.history(snapshot, restore, { undo: bar.querySelector('[data-act="undo"]'), redo: bar.querySelector('[data-act="redo"]'), ok: function () { return !busy && !won; } });
   function mkSlot(cls, txt) {
     var d = document.createElement("div");
     d.className = "sol-slot " + cls;
@@ -77,28 +51,41 @@
       tab[col][col].up = true;
     }
     while (k < 52) stock.push(deck[k++]);
-    history = []; moves = 0; started = false; elapsed = 0; won = false;
-    paintBar(); layout(); render(); stats();
+    hist.clear(); moves = 0; passes = 0; score = opt("score") === "vegas" ? -52 : 0; started = false; elapsed = 0; won = false; busy = false;
+    C.saved(null); paintBar(); layout(); render(); stats();
+  }
+  function resume() { // the deal from the last visit
+    var s = C.saved(); if (!s || s.draw !== opt("draw") || s.scoring !== opt("score")) return false;
+    try { s = C.unpack(s, cards); if (s.stock.length + s.waste.length + s.tab.concat(s.found).reduce(function (n, a) { return n + a.length; }, 0) !== 52) return false; } catch (e) { return false; }
+    newGame(); restore(s); startClock(); startTime -= s.time * 1000; GK.toast("Your last deal is back on the table");
+    return true;
+  }
+  function keep() {
+    if (won || !started) return;
+    var s = C.pack(snapshot()); s.draw = opt("draw"); s.scoring = opt("score"); s.time = Math.floor((GK.now() - startTime) / 1000); C.saved(s);
   }
 
   function paintBar() {
-    bar.querySelectorAll("[data-draw]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.draw === draw ? "true" : "false"); });
+    bar.querySelectorAll("[data-draw]").forEach(function (b) { b.setAttribute("aria-pressed", +b.dataset.draw === opt("draw") ? "true" : "false"); });
   }
   function stats() {
-    var w = GK.store("sol:won") || 0, p = GK.store("sol:played") || 0, best = GK.best("time");
-    GK.stats({ Moves: moves, Time: GK.time(elapsed), Won: w + "/" + p, Best: best ? GK.time(best) : "–" });
+    var w = GK.store("sol:won") || 0, p = GK.store("sol:played") || 0, o = { Moves: moves };
+    if (opt("score") !== "none") o.Score = opt("score") === "vegas" ? (score < 0 ? "−$" : "$") + Math.abs(score) : score;
+    if (opt("timer")) o.Time = GK.time(elapsed);
+    o.Won = w + " of " + p;
+    GK.stats(o);
   }
   function startClock() {
     if (started) return;
-    started = true; startTime = Date.now();
+    started = true; startTime = GK.now();
     GK.store("sol:played", (GK.store("sol:played") || 0) + 1);
-    timer = setInterval(function () { if (!won) { elapsed = Math.floor((Date.now() - startTime) / 1000); stats(); } }, 1000);
+    timer = setInterval(function () { if (!won) { elapsed = Math.floor((GK.now() - startTime) / 1000); stats(); } }, 1000);
   }
 
   /* ---------- layout ---------- */
   function layout() {
     var full = !!document.fullscreenElement;
-    var W = Math.min(area.clientWidth - 20, 920);
+    var W = Math.min(area.clientWidth - 2 * parseFloat(getComputedStyle(area).paddingLeft), 920);
     var gap = Math.max(4, Math.round(W * 0.014));
     var cw = Math.floor((W - gap * 8) / 7);
     var maxByHeight = full ? (area.clientHeight - 70) / 4.4 / 1.42 : 999;
@@ -134,8 +121,8 @@
   function render() {
     var z = 1, maxBottom = L.tabY + L.ch;
     stock.forEach(function (c, i) { pos(c, colX(0), L.gap, z++); c.el.classList.add("down"); });
-    var fan = draw === 3 ? L.cw * 0.24 : 0;
-    var showFrom = Math.max(0, waste.length - (draw === 3 ? 3 : 1));
+    var fan = opt("draw") === 3 ? L.cw * 0.24 : 0;
+    var showFrom = Math.max(0, waste.length - (opt("draw") === 3 ? 3 : 1));
     waste.forEach(function (c, i) {
       var k = Math.max(0, i - showFrom);
       pos(c, colX(1) + k * fan, L.gap, z++);
@@ -148,7 +135,7 @@
     });
     cards.forEach(function (c) { c.el.classList.toggle("down", !c.up); if (c.up) c.el.setAttribute("aria-label", c.el.dataset.label); else c.el.setAttribute("aria-label", "face-down card"); });
     board.style.height = maxBottom + L.gap + "px";
-    countEl.textContent = stock.length ? stock.length + " left" : (waste.length ? "Tap to reuse" : "");
+    countEl.textContent = stock.length ? stock.length + " left" : (!waste.length ? "" : mayRecycle() ? "Tap to reuse" : "No more passes");
     var canAuto = !won && !stock.length && !waste.length && tab.every(function (col) { return col.every(function (c) { return c.up; }); });
     autoBtn.hidden = !canAuto;
   }
@@ -174,37 +161,52 @@
   }
   function snapshot() {
     return { stock: stock.slice(), waste: waste.slice(), found: found.map(function (a) { return a.slice(); }),
-      tab: tab.map(function (a) { return a.slice(); }), up: cards.map(function (c) { return c.up; }), moves: moves };
+      tab: tab.map(function (a) { return a.slice(); }), up: cards.map(function (c) { return c.up; }), moves: moves, score: score, passes: passes };
   }
-  function undo() {
-    if (busy || !history.length || won) return;
-    var s = history.pop();
-    stock = s.stock; waste = s.waste; found = s.found; tab = s.tab; moves = s.moves;
+  function restore(s) {
+    stock = s.stock; waste = s.waste; found = s.found; tab = s.tab; moves = s.moves; score = s.score; passes = s.passes;
     cards.forEach(function (c, i) { c.up = s.up[i]; });
-    GK.sfx("move"); render(); stats();
+    render(); stats(); keep();
   }
+  function points(std, vegas) { if (opt("score") === "std") score = Math.max(0, score + std); else if (opt("score") === "vegas") score += vegas; }
+  function mayRecycle() { return opt("score") !== "vegas" || passes + 1 < opt("draw"); }
   function doMove(from, count, to) {
-    history.push(snapshot());
-    if (history.length > 300) history.shift();
+    hist.push();
     var src = pile(from);
     var moved = src.splice(src.length - count, count);
     var dst = to.p === "f" ? found[to.n] : tab[to.n];
     moved.forEach(function (c) { dst.push(c); });
-    if (from.p === "t" && src.length && !top(src).up) top(src).up = true;
+    if (from.p === "t" && src.length && !top(src).up) { top(src).up = true; points(5, 0); }
+    if (to.p === "f" && from.p !== "f") points(10, 5); else if (from.p === "f" && to.p === "t") points(-15, -5); else if (from.p === "waste") points(5, 0);
     moves++; startClock();
     GK.sfx(to.p === "f" ? "score" : "place");
-    render(); stats(); checkWin();
+    render(); stats(); keep(); checkWin(); autoHome();
   }
   function drawStock() {
     if (busy || won) return;
     if (!stock.length && !waste.length) return;
-    history.push(snapshot());
+    if (!stock.length && !mayRecycle()) { GK.toast("No more passes through the stock"); GK.sfx("bad"); return; }
+    hist.push();
     if (!stock.length) {
+      passes++; if (opt("draw") === 1) points(-100, 0);
       while (waste.length) { var c = waste.pop(); c.up = false; stock.push(c); }
     } else {
-      for (var k = 0; k < draw && stock.length; k++) { var d = stock.pop(); d.up = true; waste.push(d); }
+      for (var k = 0; k < opt("draw") && stock.length; k++) { var d = stock.pop(); d.up = true; waste.push(d); }
     }
-    moves++; startClock(); GK.sfx("click"); render(); stats();
+    moves++; startClock(); GK.sfx("click"); render(); stats(); keep(); autoHome();
+  }
+  /* send a card home when both cards of the other colour that could sit on it are already home */
+  function autoHome() {
+    if (!opt("auto") || busy || won) return;
+    var homeRank = [0, 0, 0, 0]; found.forEach(function (p) { if (p.length) homeRank[top(p).s] = top(p).r; });
+    var from = tab.map(function (col, t) { return { p: "t", n: t }; }).concat([{ p: "waste" }]);
+    for (var i = 0; i < from.length; i++) {
+      var c = top(pile(from[i])); if (!c || !c.up) continue;
+      var need = c.r <= 2 ? 0 : Math.min.apply(null, homeRank.filter(function (r, s) { return (s % 2 === 1) !== c.red; }));
+      for (var f = 0; f < 4; f++) if (canFound(c, f) && (c.r <= 2 || need >= c.r - 1)) {
+        busy = true; setTimeout(function (a, b) { busy = false; doMove(a, 1, b); }, 190, from[i], { p: "f", n: f }); return;
+      }
+    }
   }
   function stackFrom(c) {
     var loc = where(c);
@@ -234,14 +236,15 @@
   function checkWin() {
     if (found.every(function (p) { return p.length === 13; })) {
       won = true; clearInterval(timer);
-      elapsed = Math.floor((Date.now() - startTime) / 1000);
+      elapsed = Math.floor((GK.now() - startTime) / 1000);
       GK.store("sol:won", (GK.store("sol:won") || 0) + 1);
-      var b = GK.best("time", elapsed, true);
-      stats(); GK.sfx("win"); autoBtn.hidden = true;
-      setTimeout(function () {
-        GK.overlay({ title: "You won!", text: "Finished in " + GK.time(elapsed) + " with " + moves + " moves." + (b.isNew ? " That is a new best time!" : ""),
-          buttons: [{ label: "Play again", onClick: newGame }] });
-      }, 400);
+      var b = GK.best("time", elapsed, true), bonus = opt("score") === "std" && elapsed > 30 ? Math.round(700000 / elapsed) : 0, sb = null;
+      score += bonus; if (opt("score") !== "none") sb = GK.best("score" + (opt("score") === "vegas" ? "-Vegas" : ""), score);
+      C.saved(null); hist.clear(); stats(); GK.sfx("win"); autoBtn.hidden = true;
+      var rows = [["Time", GK.time(elapsed) + (b.isNew ? " (best yet)" : "")], ["Moves", moves]];
+      if (bonus) rows.push(["Speed bonus", bonus]);
+      if (sb) rows.push(["Score", (opt("score") === "vegas" ? "$" : "") + score + (sb.isNew ? " (best yet)" : "")]);
+      setTimeout(function () { GK.overlay({ title: "You won", stats: rows, buttons: [{ label: "Deal again", onClick: newGame }] }); }, 400);
     }
   }
 
@@ -366,18 +369,17 @@
     if (!b) return;
     if (b.dataset.draw) {
       var nd = +b.dataset.draw;
-      if (nd === draw) return;
-      draw = nd; GK.store("sol:draw", draw); newGame(); GK.toast("New game: Draw " + draw);
-    } else if (b.dataset.act === "undo") undo();
-    else if (b.dataset.act === "hint") hint();
+      if (nd !== opt("draw")) { GK.setOpt("draw", nd); GK.toast("New deal, draw " + nd); }
+    } else if (b.dataset.act === "hint") hint();
     else if (b.dataset.act === "auto") autoFinish();
   });
   window.addEventListener("keydown", function (e) {
     if (e.target.tagName === "INPUT") return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
-    else if (e.key.toLowerCase() === "h" && !e.ctrlKey) hint();
+    if (e.key.toLowerCase() === "h" && !e.ctrlKey) hint();
   });
   window.addEventListener("resize", function () { layout(); render(); });
   GK.onRestart(newGame);
-  newGame();
+  window.__sol = { hint: findHint, state: function () { return { score: score, moves: moves, passes: passes, stock: stock.length, waste: waste.length, home: found.map(function (p) { return p.length; }), won: won }; }, draw: drawStock, undo: hist.undo, redo: hist.redo,
+    play: function () { var h = findHint(); if (!h) return false; var l = where(h.c); doMove(l, pile(l).length - l.i, h.t); return true; } };
+  if (!resume()) newGame();
 })();

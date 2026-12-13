@@ -68,12 +68,17 @@
     },
     {
       "source": "/games/racing.html",
-      "destination": "/arcade-games/",
+      "destination": "/racing-games/",
       "permanent": true
     },
     {
       "source": "/games/racing/",
-      "destination": "/arcade-games/",
+      "destination": "/racing-games/",
+      "permanent": true
+    },
+    {
+      "source": "/card-and-board-games/",
+      "destination": "/card-games/",
       "permanent": true
     }
   ]

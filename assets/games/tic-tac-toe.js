@@ -1,72 +1,95 @@
-/* Tic Tac Toe vs computer or 2 players */
+/* Tic Tac Toe: 3×3, 4×4 (four in a line) and 5×5 (four in a line) */
 (function () {
   "use strict";
   var area = GK.area;
-  var level = GK.store("ttt:level") || "hard", mode = GK.store("ttt:mode") || "ai";
-  area.innerHTML = '<div class="bd"><div class="bd-bar"><span class="seg2" data-g="mode"><button data-v="ai">vs Computer</button><button data-v="2p">2 Players</button></span>' +
-    '<span class="seg2" data-g="level"><button data-v="easy">Easy</button><button data-v="medium">Medium</button><button data-v="hard">Unbeatable</button></span></div>' +
-    '<div class="bd-score"><span class="x">✕ <b>0</b></span><span class="d">Draws <b>0</b></span><span class="o">◯ <b>0</b></span></div>' +
+  function isAI() { return opt("mode") === "ai"; }
+  var opt = GK.options([
+    { k: "mode", label: "Opponent", o: [["ai", "Computer"], ["2p", "Two players"]], d: "ai", restart: true, redraw: true, on: clear },
+    { k: "level", label: "Level", o: [["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"]], d: "medium", when: isAI, on: clear, note: "On the 3 × 3 board, Hard cannot be beaten. You can draw." },
+    { k: "size", label: "Board", o: [[3, "3 × 3"], [4, "4 × 4"], [5, "5 × 5"]], d: 3, restart: true, note: "The bigger boards need four in a line" },
+    { k: "mark", label: "You play", o: [["X", "Crosses"], ["O", "Noughts"]], d: "X", restart: true, when: isAI },
+    { k: "first", label: "Who starts", o: [["alt", "Take turns"], ["X", "Crosses"], ["O", "Noughts"]], d: "alt", restart: true }
+  ]);
+  area.innerHTML = '<div class="bd"><div class="bd-bar"><span class="seg2"></span><span class="seg2"></span></div>' +
+    '<div class="bd-score"><span class="x"><i class="m x"></i><b>0</b></span><span class="d">Draws <b>0</b></span><span class="o"><i class="m o"></i><b>0</b></span></div>' +
     '<div class="bd-status" aria-live="polite"></div><div class="bd-frame"><div class="ttt bd-grid"></div></div></div>';
-  var el = area.querySelector(".ttt"), statusEl = area.querySelector(".bd-status");
-  var cells = [];
-  for (var i = 0; i < 9; i++) { var b = document.createElement("button"); b.className = "ttt-c"; b.dataset.i = i; b.setAttribute("aria-label", "Square " + (i + 1)); el.appendChild(b); cells.push(b); }
-  var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-  var B, turn, over, starter = "X", tally = GK.store("ttt:tally") || { X: 0, O: 0, D: 0 };
+  GK.quick(area.querySelectorAll(".seg2")[0], "mode"); GK.quick(area.querySelectorAll(".seg2")[1], "size");
+  var el = area.querySelector(".ttt"), statusEl = area.querySelector(".bd-status"), cells = [], N = 3, LINES = [], B = null, turn, over, rounds = 0, tally = { X: 0, O: 0, D: 0 };
+  function clear() { tally = { X: 0, O: 0, D: 0 }; rounds = 0; if (B) draw(); }
+  function build() {
+    N = opt("size"); var need = N === 3 ? 3 : 4; el.innerHTML = ""; el.style.setProperty("--n", N); cells = []; LINES = [];
+    for (var i = 0; i < N * N; i++) { var b = document.createElement("button"); b.type = "button"; b.className = "ttt-c"; b.dataset.i = i; el.appendChild(b); cells.push(b); }
+    for (var r = 0; r < N; r++) for (var c = 0; c < N; c++) [[0, 1], [1, 0], [1, 1], [1, -1]].forEach(function (d) {
+      var l = []; for (var k = 0; k < need; k++) { var rr = r + d[0] * k, cc = c + d[1] * k; if (rr < N && cc >= 0 && cc < N) l.push(rr * N + cc); }
+      if (l.length === need) LINES.push(l);
+    });
+  }
   function reset() {
-    B = Array(9).fill(""); over = false; turn = starter; starter = starter === "X" ? "O" : "X";
-    paintBar(); draw();
-    if (mode === "ai" && turn === "O") setTimeout(ai, 400);
+    GK.cancelLater(); if (N !== opt("size") || !cells.length) build();
+    B = Array(N * N).fill(""); over = false; turn = opt("first") === "alt" ? (rounds % 2 ? "O" : "X") : opt("first"); rounds++;
+    draw(); reply();
   }
-  function paintBar() {
-    area.querySelectorAll(".seg2").forEach(function (g) { var v = g.dataset.g === "mode" ? mode : level; g.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.v === v ? "true" : "false"); }); });
-    area.querySelector('[data-g="level"]').style.display = mode === "ai" ? "" : "none";
+  function other(p) { return p === "X" ? "O" : "X"; }
+  function winner(b) {
+    for (var i = 0; i < LINES.length; i++) { var l = LINES[i], p = b[l[0]], k = 1; if (!p) continue; while (k < l.length && b[l[k]] === p) k++; if (k === l.length) return { p: p, line: l }; }
+    return b.every(Boolean) ? { p: "D" } : null;
   }
-  function winner(b) { for (var i = 0; i < 8; i++) { var l = LINES[i]; if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return { p: b[l[0]], line: l }; } return b.every(Boolean) ? { p: "D" } : null; }
-  function mm(b, p) {
-    var w = winner(b); if (w) return w.p === "O" ? 10 : w.p === "X" ? -10 : 0;
-    var best = p === "O" ? -99 : 99;
-    for (var i = 0; i < 9; i++) if (!b[i]) { b[i] = p; var v = mm(b, p === "O" ? "X" : "O"); b[i] = ""; v += v > 0 ? -0.1 : v < 0 ? 0.1 : 0; best = p === "O" ? Math.max(best, v) : Math.min(best, v); }
-    return best;
+  function rate(b, p) { // lines still open to one side
+    var s = 0; LINES.forEach(function (l) { var m = 0, t = 0; l.forEach(function (i) { if (b[i] === p) m++; else if (b[i]) t++; }); if (!t) s += [0, 1, 6, 30][m] || 0; else if (!m) s -= [0, 1, 6, 34][t] || 0; }); return s;
   }
-  function ai() {
-    if (over) return;
-    var free = B.map(function (v, i) { return v ? -1 : i; }).filter(function (i) { return i >= 0; }), pick;
-    var smart = level === "hard" || (level === "medium" && Math.random() < 0.7);
-    if (!smart) pick = free[Math.floor(Math.random() * free.length)];
-    else { var best = -99; free.forEach(function (i) { B[i] = "O"; var v = mm(B, "X") + Math.random() * 0.01; B[i] = ""; if (v > best) { best = v; pick = i; } }); }
-    play(pick);
+  function search(b, me, p, depth, a, be) {
+    var w = winner(b); if (w) return w.p === "D" ? 0 : w.p === me ? 1000 + depth : -1000 - depth;
+    if (!depth) return rate(b, me);
+    var mine = p === me, best = mine ? -1e9 : 1e9;
+    for (var i = 0; i < b.length; i++) if (!b[i] && near(b, i)) {
+      b[i] = p; var v = search(b, me, other(p), depth - 1, a, be); b[i] = "";
+      if (mine) { best = Math.max(best, v); a = Math.max(a, v); } else { best = Math.min(best, v); be = Math.min(be, v); }
+      if (a >= be) break;
+    }
+    return best === 1e9 || best === -1e9 ? 0 : best;
   }
+  function near(b, i) { // on the bigger boards only squares next to a mark matter
+    if (N === 3) return true;
+    for (var r = -1; r < 2; r++) for (var c = -1; c < 2; c++) { var y = Math.floor(i / N) + r, x = i % N + c; if (y >= 0 && y < N && x >= 0 && x < N && b[y * N + x]) return true; }
+    return false;
+  }
+  function choose() {
+    var free = B.map(function (v, i) { return v ? -1 : i; }).filter(function (i) { return i >= 0; }), level = opt("level"), me = turn;
+    if (Math.random() < { easy: 0.6, medium: 0.18, hard: 0 }[level]) return free[Math.floor(Math.random() * free.length)];
+    if (free.length === N * N) return N === 3 ? [0, 2, 4, 6, 8][Math.floor(Math.random() * 5)] : N === 4 ? 5 : 12;
+    var depth = N === 3 ? 9 : N === 4 ? 4 : 3, best = -1e9, pick = free[0];
+    if (level === "easy") depth = 1;
+    free.forEach(function (i) { if (!near(B, i)) return; B[i] = me; var v = search(B, me, other(me), depth, -1e9, 1e9) + Math.random() * 0.5; B[i] = ""; if (v > best) { best = v; pick = i; } });
+    return pick;
+  }
+  function reply() { if (!over && isAI() && turn !== opt("mark")) GK.later(function () { play(choose()); }, 420); }
   function play(i) {
     if (over || B[i]) return;
     B[i] = turn; GK.sfx("place");
     var w = winner(B);
-    if (w) {
-      over = true; tally[w.p]++; GK.store("ttt:tally", tally); draw(w.line);
-      GK.sfx(w.p === "D" ? "click" : mode === "ai" && w.p === "O" ? "lose" : "win");
-      setTimeout(function () {
-        GK.overlay({ title: w.p === "D" ? "It's a draw" : mode === "ai" ? (w.p === "X" ? "You win!" : "Computer wins") : w.p + " wins!", text: "", buttons: [{ label: "Next round", onClick: reset }] });
-      }, 700);
-      return;
-    }
-    turn = turn === "X" ? "O" : "X"; draw();
-    if (mode === "ai" && turn === "O") setTimeout(ai, 380);
+    if (!w) { turn = other(turn); draw(); reply(); return; }
+    over = true; tally[w.p]++; draw(w.line);
+    var lost = isAI() && w.p !== "D" && w.p !== opt("mark");
+    if (isAI() && w.p === opt("mark")) { var s = (GK.store("ttt:run") || 0) + 1; GK.store("ttt:run", s); GK.best("streak-" + opt("level") + ", " + N + "×" + N, s); } else if (lost) GK.store("ttt:run", 0);
+    GK.sfx(w.p === "D" ? "click" : lost ? "lose" : "win");
+    GK.later(function () {
+      GK.overlay({ title: w.p === "D" ? "It's a draw" : isAI() ? (lost ? "The computer won" : "You won") : (w.p === "X" ? "Crosses win" : "Noughts win"),
+        stats: [["Crosses", tally.X], ["Noughts", tally.O], ["Draws", tally.D]], buttons: [{ label: "Next round", onClick: reset }] });
+    }, 800);
   }
   function draw(line) {
-    cells.forEach(function (c, i) { c.innerHTML = B[i] ? '<span class="m ' + B[i].toLowerCase() + '"></span>' : ""; c.classList.toggle("win", !!line && line.indexOf(i) >= 0); c.disabled = !!B[i] || over; });
+    cells.forEach(function (c, i) {
+      c.innerHTML = B[i] ? '<i class="m ' + B[i].toLowerCase() + '"></i>' : ""; c.classList.toggle("win", !!line && line.indexOf(i) >= 0); c.disabled = !!B[i] || over;
+      c.setAttribute("aria-label", "Row " + (Math.floor(i / N) + 1) + " column " + (i % N + 1) + ", " + (B[i] ? (B[i] === "X" ? "cross" : "nought") : "empty"));
+    });
     var sc = area.querySelector(".bd-score");
-    sc.querySelector(".x b").textContent = tally.X; sc.querySelector(".o b").textContent = tally.O; sc.querySelector(".d b").textContent = tally.D;
-    sc.querySelector(".x").classList.toggle("turn", !over && turn === "X"); sc.querySelector(".o").classList.toggle("turn", !over && turn === "O");
-    statusEl.textContent = over ? "" : mode === "ai" ? (turn === "X" ? "Your turn (✕)" : "Computer is thinking…") : (turn === "X" ? "✕" : "◯") + " to move";
-    GK.stats({ "You/✕": tally.X, Draws: tally.D, "◯": tally.O });
+    [["x", "X"], ["o", "O"], ["d", "D"]].forEach(function (a) { sc.querySelector("." + a[0] + " b").textContent = tally[a[1]]; if (a[0] !== "d") sc.querySelector("span." + a[0]).classList.toggle("turn", !over && turn === a[1]); });
+    statusEl.textContent = over ? "" : isAI() ? (turn === opt("mark") ? "Your turn" : "Computer is thinking…") : (turn === "X" ? "Crosses" : "Noughts") + " to play";
+    GK.stats({ Round: rounds });
   }
-  el.addEventListener("click", function (e) { var c = e.target.closest(".ttt-c"); if (!c) return; if (mode === "ai" && turn === "O") return; play(+c.dataset.i); });
-  area.querySelector(".bd-bar").addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    var g = b.parentNode.dataset.g;
-    if (g === "mode") { mode = b.dataset.v; GK.store("ttt:mode", mode); tally = { X: 0, O: 0, D: 0 }; GK.store("ttt:tally", tally); starter = "X"; reset(); }
-    if (g === "level") { level = b.dataset.v; GK.store("ttt:level", level); paintBar(); }
-  });
-  GK.onRestart(function () { GK.hideOverlay(); reset(); });
-  window.__ttt = { play: play, state: function () { return { B: B.join(","), turn: turn, over: over, tally: tally }; } };
+  el.addEventListener("click", function (e) { var c = e.target.closest(".ttt-c"); if (c && (!isAI() || turn === opt("mark"))) play(+c.dataset.i); });
+  window.addEventListener("keydown", function (e) { var n = +e.key; if (N === 3 && n >= 1 && n <= 9 && (!isAI() || turn === opt("mark"))) play([6, 7, 8, 3, 4, 5, 0, 1, 2][n - 1]); });
+  GK.onRestart(reset);
+  window.__ttt = { play: play, state: function () { return { B: B.join(","), turn: turn, over: over, tally: tally, n: N }; } };
   reset();
 })();

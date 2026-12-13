@@ -1,28 +1,33 @@
 /* Snake */
 (function () {
   "use strict";
-  var N = 20, W = 480, H = 480, CS = W / N;
+  var N = 20, W = 480, H = 480, CS = W / N, rocks = [];
   var SPEEDS = { slow: 135, normal: 95, fast: 65 };
   var area = GK.area;
-  area.innerHTML = '<div class="arc"><div class="arc-bar"><label for="sn-speed" class="sr-only">Speed</label><select id="sn-speed">' +
-    '<option value="slow">Slow</option><option value="normal">Normal</option><option value="fast">Fast</option></select>' +
-    '<label><input type="checkbox" id="sn-wrap"> Wrap through walls</label></div><canvas aria-label="Snake game board"></canvas></div>';
+  var opt = GK.options([
+    { k: "speed", label: "Speed", o: [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], d: "normal", restart: true },
+    { k: "size", label: "Board size", o: [[16, "Small"], [20, "Medium"], [24, "Large"]], d: 20, restart: true },
+    { k: "edge", label: "At the edge", o: [["wall", "Walls"], ["wrap", "Come out on the other side"]], d: "wall", restart: true },
+    { k: "rocks", label: "Stones on the board", t: "toggle", d: false, restart: true },
+    { k: "look", label: "Ground", o: [["grass", "Meadow", "#93c25a"], ["sand", "Beach", "#e3c68c"], ["night", "Night", "#3b4a52"]], d: "grass", on: function () { boardImg = null; draw(); } }
+  ]);
+  area.innerHTML = '<div class="arc"><div class="bd-bar"><span class="seg2"></span></div><canvas aria-label="Snake game board"></canvas></div>';
+  GK.quick(area.querySelector(".seg2"), "speed"); GK.realtime(function () { return state === "play"; });
   var canvas = area.querySelector("canvas"), ctx = canvas.getContext("2d");
-  var speedSel = area.querySelector("#sn-speed"), wrapBox = area.querySelector("#sn-wrap");
-  speedSel.value = GK.store("sn:speed") || "normal";
-  wrapBox.checked = GK.store("sn:wrap") === true;
   GK.fitCanvas(canvas, W, H, 560);
 
   var snake, dir, queue, apple, score, state, acc, last, eatPulse = 0, deathFlash = 0;
-  function key() { return speedSel.value + (wrapBox.checked ? "-wrap" : ""); }
+  function key() { return "score-" + opt("speed") + ", " + { 16: "small", 20: "medium", 24: "large" }[N] + (opt("edge") === "wrap" ? ", open edges" : "") + (opt("rocks") ? ", stones" : ""); }
   function reset() {
-    snake = [{ x: 7, y: 10 }, { x: 6, y: 10 }, { x: 5, y: 10 }];
+    if (N !== opt("size")) { N = opt("size"); CS = W / N; boardImg = null; }
+    var m = N / 2; snake = [{ x: 7, y: m }, { x: 6, y: m }, { x: 5, y: m }]; rocks = [];
+    if (opt("rocks")) while (rocks.length < N * 0.6) { var rx = 1 + Math.floor(Math.random() * (N - 2)), ry = 1 + Math.floor(Math.random() * (N - 2)); if (Math.abs(ry - m) > 1 && !rocks.some(function (r) { return Math.abs(r.x - rx) < 2 && Math.abs(r.y - ry) < 2; })) rocks.push({ x: rx, y: ry }); }
     dir = { x: 1, y: 0 }; queue = []; score = 0; acc = 0; deathFlash = 0;
     placeApple(); state = "ready"; stats(); draw();
   }
   function placeApple() {
     var free = [];
-    for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) if (!snake.some(function (s) { return s.x === x && s.y === y; })) free.push({ x: x, y: y });
+    for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) if (!snake.concat(rocks).some(function (s) { return s.x === x && s.y === y; })) free.push({ x: x, y: y });
     apple = free[Math.floor(Math.random() * free.length)];
   }
   function stats() { var b = GK.best(key()) || 0; GK.stats({ Score: score, Best: Math.max(b, score), Length: snake.length }); }
@@ -37,14 +42,14 @@
   function step() {
     if (queue.length) dir = queue.shift();
     var h = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
-    if (wrapBox.checked) { h.x = (h.x + N) % N; h.y = (h.y + N) % N; }
+    if (opt("edge") === "wrap") { h.x = (h.x + N) % N; h.y = (h.y + N) % N; }
     var willEat = h.x === apple.x && h.y === apple.y;
     var body = willEat ? snake : snake.slice(0, -1);
-    if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || body.some(function (s) { return s.x === h.x && s.y === h.y; })) return die();
+    if (h.x < 0 || h.y < 0 || h.x >= N || h.y >= N || rocks.concat(body).some(function (s) { return s.x === h.x && s.y === h.y; })) return die();
     snake.unshift(h);
     if (willEat) {
       score += 10; eatPulse = 1; GK.sfx("score");
-      if (snake.length === N * N) return win();
+      if (snake.length === N * N - rocks.length) return win();
       placeApple();
     } else snake.pop();
     stats();
@@ -53,11 +58,11 @@
     state = "over"; deathFlash = 1; GK.sfx("hit");
     var b = GK.best(key(), score); stats();
     setTimeout(function () {
-      GK.overlay({ title: "Game over", text: "You scored " + score + " points" + (b.isNew && score ? ", a new best!" : ".") + " Snake length: " + snake.length + ".",
+      GK.overlay({ title: "Game over", text: (b.isNew && score ? "That is your best so far." : ""), stats: [["Score", score], ["Length", snake.length], ["Best", b.best]],
         buttons: [{ label: "Play again", onClick: function () { reset(); start(); } }] });
     }, 450);
   }
-  function win() { state = "over"; GK.best(key(), score); GK.sfx("win"); GK.overlay({ title: "You filled the board!", text: "Score " + score, buttons: [{ label: "Play again", onClick: reset }] }); }
+  function win() { state = "over"; GK.best(key(), score); GK.sfx("win"); GK.overlay({ title: "The board is full", stats: [["Score", score]], buttons: [{ label: "Play again", onClick: reset }] }); }
 
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
   var boardImg = null;
@@ -65,28 +70,33 @@
     var c = document.createElement("canvas"); c.width = W; c.height = H; var b = c.getContext("2d");
     for (var x = 0; x < N; x++) for (var y = 0; y < N; y++) {
       var g = b.createLinearGradient(x * CS, y * CS, x * CS, y * CS + CS);
-      if ((x + y) % 2) { g.addColorStop(0, "#8fd14f"); g.addColorStop(1, "#7fc043"); } else { g.addColorStop(0, "#a2dc5f"); g.addColorStop(1, "#93d052"); }
+      var pal = { grass: ["#8fbf55", "#84b44c", "#9bca62", "#90bf58"], sand: ["#dcbd80", "#d3b377", "#e5c98f", "#dcbf85"], night: ["#3a484f", "#344148", "#425159", "#3c4a52"] }[opt("look")], odd = (x + y) % 2 ? 0 : 2; g.addColorStop(0, pal[odd]); g.addColorStop(1, pal[odd + 1]);
       b.fillStyle = g; b.fillRect(x * CS, y * CS, CS, CS);
     }
     var r = GK.rng(7);
     b.lineCap = "round";
     for (var i = 0; i < N * N * 1.6; i++) {
       var gx = r() * W, gy = r() * H, h = 3 + r() * 5;
-      b.strokeStyle = r() < 0.5 ? "rgba(46,125,50,.28)" : "rgba(255,255,255,.18)"; b.lineWidth = 1.2;
+      b.strokeStyle = r() < 0.5 ? "rgba(60,80,30,.2)" : "rgba(255,255,255,.14)"; b.lineWidth = 1.2;
       b.beginPath(); b.moveTo(gx, gy); b.quadraticCurveTo(gx + 1, gy - h * 0.6, gx + (r() - 0.5) * 3, gy - h); b.stroke();
     }
-    for (var f = 0; f < 10; f++) {
+    for (var f = 0; f < (opt("look") === "grass" ? 10 : 0); f++) {
       var fx = r() * W, fy = r() * H, fc = ["#fff", "#ffe066", "#ffc9de"][f % 3];
       b.fillStyle = fc; for (var k = 0; k < 5; k++) { b.beginPath(); b.arc(fx + Math.cos(k * 1.256) * 2.2, fy + Math.sin(k * 1.256) * 2.2, 1.6, 0, 7); b.fill(); }
       b.fillStyle = "#f59f00"; b.beginPath(); b.arc(fx, fy, 1.3, 0, 7); b.fill();
     }
-    var v = b.createRadialGradient(W / 2, H / 2, W * 0.3, W / 2, H / 2, W * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(20,60,10,.28)");
+    var v = b.createRadialGradient(W / 2, H / 2, W * 0.3, W / 2, H / 2, W * 0.75); v.addColorStop(0, "rgba(0,0,0,0)"); v.addColorStop(1, "rgba(30,30,10,.26)");
     b.fillStyle = v; b.fillRect(0, 0, W, H);
     boardImg = c;
   }
   function draw() {
     if (!boardImg || boardImg.width !== W) makeBoard();
     ctx.drawImage(boardImg, 0, 0);
+    rocks.forEach(function (r) {
+      var x = r.x * CS + CS / 2, y = r.y * CS + CS / 2, s = CS * 0.46; ctx.fillStyle = "rgba(0,0,0,.25)"; ctx.beginPath(); ctx.ellipse(x + 1, y + s * 0.7, s, s * 0.4, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = "#857d70"; ctx.beginPath(); ctx.moveTo(x - s, y + s * 0.6); ctx.lineTo(x - s * 0.7, y - s * 0.5); ctx.lineTo(x, y - s * 0.95); ctx.lineTo(x + s * 0.8, y - s * 0.4); ctx.lineTo(x + s, y + s * 0.65); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = "#a89f90"; ctx.beginPath(); ctx.moveTo(x - s * 0.7, y - s * 0.5); ctx.lineTo(x, y - s * 0.95); ctx.lineTo(x + s * 0.2, y - s * 0.1); ctx.lineTo(x - s * 0.4, y + s * 0.1); ctx.closePath(); ctx.fill();
+    });
     // apple
     var ax = apple.x * CS + CS / 2, ay = apple.y * CS + CS / 2, pr = CS * 0.36 * (1 + Math.sin(performance.now() / 180) * 0.05);
     ctx.fillStyle = "rgba(0,0,0,.18)"; ctx.beginPath(); ctx.ellipse(ax, ay + pr * 0.85, pr * 0.9, pr * 0.3, 0, 0, Math.PI * 2); ctx.fill();
@@ -113,7 +123,6 @@
     if (eatPulse > 0) { ctx.strokeStyle = "rgba(255,255,255," + eatPulse * 0.6 + ")"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, CS * (1.6 - eatPulse), 0, Math.PI * 2); ctx.stroke(); }
     if (deathFlash > 0) { ctx.fillStyle = "rgba(220,38,38," + deathFlash * 0.35 + ")"; ctx.fillRect(0, 0, W, H); }
     if (state === "ready") banner("Press an arrow key or swipe to start");
-    if (state === "pause") banner("Paused, press P to continue");
   }
   function pathBody(dy) {
     ctx.beginPath();
@@ -131,9 +140,10 @@
     ctx.fillText(text, W / 2, H / 2);
   }
   function loop(now) {
-    if (state === "play") {
+    if (state === "play" && !GK.running()) last = now;
+    else if (state === "play") {
       acc += Math.min(now - last, 250); last = now;
-      var interval = SPEEDS[speedSel.value];
+      var interval = SPEEDS[opt("speed")];
       while (acc >= interval && state === "play") { acc -= interval; step(); }
     }
     eatPulse = Math.max(0, eatPulse - 0.06); deathFlash = Math.max(0, deathFlash - 0.03);
@@ -148,18 +158,16 @@
     else if (k === "arrowdown" || k === "s") turn(0, 1);
     else if (k === "arrowleft" || k === "a") turn(-1, 0);
     else if (k === "arrowright" || k === "d") turn(1, 0);
-    else if ((k === "p" || k === " ") && (state === "play" || state === "pause") && GK.isPlaying()) { state = state === "play" ? "pause" : "play"; last = performance.now(); }
+    else if (k === " ") { if (state === "ready") start(); } else return;
+    if (GK.isPlaying()) e.preventDefault();
   });
-  var sx, sy;
-  canvas.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; });
-  canvas.addEventListener("pointerup", function (e) {
-    var dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 18) { if (state === "ready") start(); return; }
-    if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0); else turn(0, dy > 0 ? 1 : -1);
+  var sx, sy, down = false;
+  canvas.addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; down = true; });
+  window.addEventListener("pointermove", function (e) { // turns as soon as the finger has gone far enough, without lifting it
+    if (!down) return; var dx = e.clientX - sx, dy = e.clientY - sy; if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+    if (Math.abs(dx) > Math.abs(dy)) turn(dx > 0 ? 1 : -1, 0); else turn(0, dy > 0 ? 1 : -1); sx = e.clientX; sy = e.clientY;
   });
-  document.addEventListener("visibilitychange", function () { if (document.hidden && state === "play") state = "pause"; });
-  speedSel.addEventListener("change", function () { GK.store("sn:speed", speedSel.value); speedSel.blur(); reset(); });
-  wrapBox.addEventListener("change", function () { GK.store("sn:wrap", wrapBox.checked); wrapBox.blur(); reset(); });
+  window.addEventListener("pointerup", function (e) { if (down && state === "ready" && e.target === canvas) start(); down = false; });
   GK.onRestart(reset);
   window.__snake = { tick: function (n) { for (var i = 0; i < n && state === "play"; i++) step(); draw(); }, turn: turn, start: start,  state: function () { return { state: state, score: score, len: snake.length, head: snake[0], apple: apple, dir: dir }; } };
   reset();

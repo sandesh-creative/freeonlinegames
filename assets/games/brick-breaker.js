@@ -8,16 +8,30 @@
     ["1........1", "21......12", "321....123", "4321..1234", "5432112345", "6666666666"],
     ["..SSSSSS..", ".S666666S.", "S55555555S", "S44444444S", ".S333333S.", "..222222.."],
     ["1.2.3.4.5.", ".1.2.3.4.5", "6.6.6.6.6.", ".S.S.S.S.S", "5555555555", "4444444444", "3333333333"],
-    ["SSSSSSSSSS", "6........6", "6.555555.6", "6.4....4.6", "6.4.33.4.6", "6.4....4.6", "6.555555.6", "6666666666"]
+    ["SSSSSSSSSS", "6........6", "6.555555.6", "6.4....4.6", "6.4.33.4.6", "6.4....4.6", "6.555555.6", "6666666666"],
+    ["3........3", "33......33", ".44.SS.44.", "..55..55..", ".44.SS.44.", "33......33", "3........3"],
+    ["2222222222", "S.S.SS.S.S", "1111111111", "S.S.SS.S.S", "7777777777"],
+    ["....77....", "...7667...", "..765567..", ".76544567.", "7654334567", "SSS.SS.SSS"],
+    ["1S1S1S1S1S", "2.2.2.2.2.", ".3S3S3S3S3", "4.4.4.4.4.", "5S5S5S5S5S", ".6.6.6.6.6"],
+    ["77.4444.77", "7S.4SS4.S7", "77.4444.77", "..........", "1122112211", "SS33SS33SS", "5566556655"]
   ];
   var area = GK.area;
-  area.innerHTML = '<div class="arc"><canvas aria-label="Brick Breaker game"></canvas></div>';
+  function reached() { return GK.store("bb:reached") || 1; }
+  var opt = GK.options([
+    { k: "speed", label: "Ball speed", o: [["slow", "Slow"], ["normal", "Normal"], ["fast", "Fast"]], d: "normal", restart: true },
+    { k: "lives", label: "Lives", o: [[1, "1"], [3, "3"], [5, "5"]], d: 3, restart: true },
+    { k: "pad", label: "Paddle", o: [[68, "Short"], [96, "Normal"], [130, "Long"]], d: 96 },
+    { k: "from", label: "Start on a wall", note: "Any wall you have reached before", t: "number", min: 1, get max() { return reached(); }, d: 1, go: "Start", on: function (n) { GK.hideOverlay(); reset(); level = n - 1; loadLevel(); } }
+  ]);
+  area.innerHTML = '<div class="arc"><div class="bd-bar"><span class="seg2"></span></div><canvas aria-label="Brick Breaker game"></canvas></div>';
+  GK.quick(area.querySelector(".seg2"), "speed"); GK.realtime(function () { return state === "play"; });
   var canvas = area.querySelector("canvas"), ctx = canvas.getContext("2d");
   GK.fitCanvas(canvas, W, H, 660);
 
   var pad, balls, bricks, drops, parts, score, lives, level, state, last = 0, keys = {}, wideT = 0;
-  function reset() { score = 0; lives = 3; level = 0; loadLevel(); }
+  function reset() { score = 0; lives = opt("lives"); level = 0; loadLevel(); }
   function loadLevel() {
+    if (level + 1 > reached()) GK.store("bb:reached", level + 1);
     bricks = [];
     LEVELS[level % LEVELS.length].forEach(function (row, r) {
       row.split("").forEach(function (ch, c) {
@@ -26,17 +40,18 @@
         bricks.push({ x: BX + c * BW, y: BY + r * (BH + 4), w: BW - 4, h: BH, hp: hp, max: hp, col: col, steel: ch === "S" });
       });
     });
-    pad = { x: W / 2, w: 96, y: H - 46 }; drops = []; parts = []; wideT = 0;
+    pad = { x: W / 2, w: opt("pad"), y: H - 46 }; drops = []; parts = []; wideT = 0;
     serve(); stats();
   }
   function serve() { balls = [{ x: pad.x, y: pad.y - 12, vx: 0, vy: 0, r: 8, stuck: true }]; state = "ready"; }
   function launch() {
     if (state !== "ready") return;
-    var sp = 6.2 + Math.min(level, 6) * 0.35;
+    var sp = (6.2 + Math.min(level, 6) * 0.35) * { slow: 0.78, normal: 1, fast: 1.25 }[opt("speed")];
     balls.forEach(function (b) { if (b.stuck) { b.stuck = false; var a = -Math.PI / 2 + (Math.random() - 0.5) * 0.6; b.vx = Math.cos(a) * sp; b.vy = Math.sin(a) * sp; } });
     state = "play"; GK.hideOverlay();
   }
-  function stats() { GK.stats({ Level: level + 1, Score: score, Lives: "❤".repeat(Math.max(lives, 0)) || "0", Best: Math.max(GK.best("score") || 0, score) }); }
+  function key() { return "score-" + opt("speed") + " ball, " + opt("lives") + (opt("lives") > 1 ? " lives" : " life"); }
+  function stats() { GK.stats({ Wall: level + 1, Score: score, Lives: Math.max(lives, 0), Best: Math.max(GK.best(key()) || 0, score) }); }
   function burst(x, y, col, n) { for (var i = 0; i < n; i++) parts.push({ x: x, y: y, vx: (Math.random() - 0.5) * 6, vy: (Math.random() - 0.7) * 6, life: 1, col: col }); }
   function hitBrick(b, br) {
     br.hp--;
@@ -49,7 +64,7 @@
   function step(dt) {
     var kx = (keys.ArrowRight || keys.d ? 1 : 0) - (keys.ArrowLeft || keys.a ? 1 : 0);
     if (kx) pad.x += kx * 9 * dt;
-    if (wideT > 0) { wideT -= dt; pad.w = 150; } else pad.w = 96;
+    if (wideT > 0) { wideT -= dt; pad.w = opt("pad") + 54; } else pad.w = opt("pad");
     pad.x = Math.max(pad.w / 2, Math.min(W - pad.w / 2, pad.x));
     parts.forEach(function (p) { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 0.25 * dt; p.life -= 0.03 * dt; });
     parts = parts.filter(function (p) { return p.life > 0; });
@@ -98,12 +113,12 @@
     }
     if (!bricks.some(function (b) { return !b.steel; })) {
       state = "won"; GK.sfx("win"); score += 100; stats();
-      GK.overlay({ title: "Level " + (level + 1) + " cleared!", text: "Score " + score + ". Ready for the next wall?", buttons: [{ label: "Next level", onClick: function () { level++; loadLevel(); } }] });
+      GK.overlay({ title: "Wall " + (level + 1) + " is down", stats: [["Score", score], ["Lives", lives]], buttons: [{ label: "Next wall", onClick: function () { level++; loadLevel(); } }] });
     }
   }
   function over() {
-    state = "over"; var b = GK.best("score", score); stats(); GK.sfx("lose");
-    GK.overlay({ title: "Game over", text: "You reached level " + (level + 1) + " with " + score + " points" + (b.isNew && score ? ", a new best!" : "."),
+    state = "over"; var b = GK.best(key(), score); stats(); GK.sfx("lose");
+    GK.overlay({ title: "Out of balls", text: (b.isNew && score ? "That is your best so far." : ""), stats: [["Score", score], ["Wall", level + 1], ["Best", b.best]],
       buttons: [{ label: "Play again", onClick: reset }] });
   }
   function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
@@ -112,17 +127,12 @@
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     var glow = ctx.createRadialGradient(W / 2, 120, 10, W / 2, 120, W * 0.8); glow.addColorStop(0, "rgba(255,235,200,.07)"); glow.addColorStop(1, "rgba(255,235,200,0)");
     ctx.fillStyle = glow; ctx.fillRect(0, 0, W, H);
-    // perspective floor grid
-    ctx.strokeStyle = "rgba(255,255,255,0)"; ctx.lineWidth = 1;
-    var hz = H * 0.55;
-    for (var gx = -6; gx <= 6; gx++) { ctx.beginPath(); ctx.moveTo(W / 2 + gx * 18, hz); ctx.lineTo(W / 2 + gx * 120, H); ctx.stroke(); }
-    for (var gi = 0; gi < 9; gi++) { var gy = hz + Math.pow(gi / 8, 2) * (H - hz); ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
     var hb = ctx.createLinearGradient(0, 0, 0, 40); hb.addColorStop(0, "rgba(255,255,255,.09)"); hb.addColorStop(1, "rgba(255,255,255,.03)");
     ctx.fillStyle = hb; ctx.fillRect(0, 0, W, 40); ctx.fillStyle = "rgba(255,255,255,.08)"; ctx.fillRect(0, 40, W, 1);
     ctx.font = "700 14px 'Source Sans 3', system-ui, sans-serif"; ctx.textBaseline = "middle";
-    ctx.fillStyle = "#e3dccd"; ctx.textAlign = "left"; ctx.fillText("LEVEL " + (level + 1), 14, 20);
+    ctx.fillStyle = "#e3dccd"; ctx.textAlign = "left"; ctx.fillText("Wall " + (level + 1), 14, 20);
     ctx.textAlign = "center"; ctx.fillText(score, W / 2, 20);
-    ctx.textAlign = "right"; ctx.fillStyle = "#ff6b8b"; ctx.fillText("❤".repeat(Math.max(lives, 0)), W - 14, 20);
+    for (var lf = 0; lf < lives; lf++) { ctx.fillStyle = "#e8e1d2"; ctx.beginPath(); ctx.arc(W - 20 - lf * 18, 20, 6, 0, 7); ctx.fill(); }
     bricks.forEach(function (br) {
       var g = ctx.createLinearGradient(0, br.y, 0, br.y + br.h);
       g.addColorStop(0, br.col); g.addColorStop(1, shade(br.col));
@@ -134,11 +144,11 @@
       if (br.steel && br.hp < br.max) { ctx.strokeStyle = "rgba(0,0,0,.45)"; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(br.x + 10, br.y + 3); ctx.lineTo(br.x + 18, br.y + 10); ctx.lineTo(br.x + 14, br.y + 16); if (br.hp < 2) { ctx.moveTo(br.x + 28, br.y + 2); ctx.lineTo(br.x + 24, br.y + 12); } ctx.stroke(); }
     });
     drops.forEach(function (d) {
-      var col = { wide: "#4a6fa5", multi: "#8f5b86", life: "#ff6b6b", slow: "#20c997" }[d.t];
-      ctx.save(); ctx.shadowBlur = 14; ctx.shadowColor = col; ctx.fillStyle = col; rr(d.x - 16, d.y - 9, 32, 18, 9); ctx.fill(); ctx.restore();
+      var col = { wide: "#4a6fa5", multi: "#8f5b86", life: "#b5413a", slow: "#4c8a6a" }[d.t];
+      ctx.save(); ctx.fillStyle = col; rr(d.x - 16, d.y - 9, 32, 18, 9); ctx.fill(); ctx.restore();
       ctx.fillStyle = "rgba(255,255,255,.35)"; rr(d.x - 12, d.y - 7, 24, 5, 2.5); ctx.fill();
       ctx.fillStyle = "#fff"; ctx.font = "800 11px 'Source Sans 3', sans-serif"; ctx.textAlign = "center";
-      ctx.fillText({ wide: "↔", multi: "×3", life: "❤", slow: "◷" }[d.t], d.x, d.y + 1);
+      ctx.fillText({ wide: "↔", multi: "×3", life: "+1", slow: "slow" }[d.t], d.x, d.y + 1);
     });
     parts.forEach(function (p) { ctx.globalAlpha = Math.max(p.life, 0); ctx.fillStyle = p.col; ctx.fillRect(p.x - 2, p.y - 2, 4, 4); });
     ctx.globalAlpha = 1;
@@ -151,7 +161,7 @@
       var g = ctx.createRadialGradient(b.x - 3, b.y - 3, 1, b.x, b.y, b.r);
       g.addColorStop(0, "#ffffff"); g.addColorStop(1, "#d9d3c6");
       if (b.vx || b.vy) { var sp = Math.hypot(b.vx, b.vy) || 1; for (var t = 1; t <= 5; t++) { ctx.fillStyle = "rgba(240,232,215," + (0.18 - t * 0.03) + ")"; ctx.beginPath(); ctx.arc(b.x - b.vx / sp * t * 5, b.y - b.vy / sp * t * 5, b.r * (1 - t * 0.12), 0, 7); ctx.fill(); } }
-      ctx.save(); ctx.shadowBlur = 16; ctx.shadowColor = "#fff"; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.fillStyle = g; ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); ctx.restore();
     });
     if (state === "ready") {
       ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.font = "700 16px 'Source Sans 3', sans-serif"; ctx.textAlign = "center";
@@ -159,11 +169,11 @@
     }
   }
   function shade(hex) { var n = parseInt(hex.slice(1), 16); var r = (n >> 16) * 0.7, g = ((n >> 8) & 255) * 0.7, b = (n & 255) * 0.7; return "rgb(" + (r | 0) + "," + (g | 0) + "," + (b | 0) + ")"; }
-  function loop(now) { var dt = Math.min((now - (last || now)) / 16.67, 2.5); last = now; if (!document.hidden) step(dt); draw(); requestAnimationFrame(loop); }
+  function loop(now) { var dt = Math.min((now - (last || now)) / 16.67, 2.5); last = now; if (GK.running()) step(dt); draw(); requestAnimationFrame(loop); }
   function toX(e) { var r = canvas.getBoundingClientRect(); return (e.clientX - r.left) / r.width * W; }
   canvas.addEventListener("pointermove", function (e) { if (state === "play" || state === "ready") pad.x = toX(e); });
   canvas.addEventListener("pointerdown", function (e) { pad.x = toX(e); launch(); });
-  window.addEventListener("keydown", function (e) { if (GK.overlayOpen()) return; keys[e.key] = true; if (e.key === " " && GK.isPlaying()) launch(); });
+  window.addEventListener("keydown", function (e) { if (GK.overlayOpen()) return; keys[e.key] = true; if (/Arrow| /.test(e.key) && GK.isPlaying()) e.preventDefault(); if (e.key === " " && GK.isPlaying()) launch(); });
   window.addEventListener("keyup", function (e) { keys[e.key] = false; });
   GK.onRestart(reset);
   window.__bb = { tick: function (n) { for (var i = 0; i < n; i++) step(1); draw(); },  state: function () { return { state: state, bricks: bricks.length, score: score, lives: lives, level: level, balls: balls.length }; },

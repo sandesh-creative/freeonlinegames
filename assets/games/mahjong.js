@@ -2,12 +2,19 @@
 (function () {
   "use strict";
   var area = GK.area;
-  area.innerHTML = '<div class="mj-bar"><button class="btn sm" data-a="undo">Undo</button><button class="btn sm" data-a="hint">Hint</button>' +
-    '<button class="btn sm" data-a="shuffle">Shuffle</button></div><div class="mj-board"></div>';
+  var opt = GK.options([
+    { k: "shape", label: "Layout", o: [["turtle", "Turtle, 144 tiles"], ["pyramid", "Pyramid, 104"], ["towers", "Four towers, 86"]], d: "turtle", restart: true },
+    { k: "dim", label: "Darken tiles that are stuck", t: "toggle", d: true, on: look },
+    { k: "table", label: "Table", o: [["green", "Green", "#256b4a"], ["red", "Red", "#7c2f31"], ["blue", "Blue", "#2c4f6c"]], d: "green", on: look },
+    { k: "time", label: "Show the timer", t: "toggle", d: true, on: function () { stats(); } }
+  ]);
+  function look() { area.dataset.table = opt("table"); area.classList.toggle("nodim", !opt("dim")); }
+  area.innerHTML = '<div class="bd-bar"><span class="seg2"></span>' + GK.tool("undo", "Undo") + GK.tool("redo", "Redo") + GK.tool("hint", "Hint") + GK.tool("shuffle", "Shuffle", "swap") + '</div><div class="mj-board"></div>';
+  GK.quick(area.querySelector(".seg2"), "shape"); look();
   var board = area.querySelector(".mj-board");
 
   /* ---------- layout: 144 positions {x, y, z} in tile units ---------- */
-  var POS = [];
+  var SHAPES = { turtle: [], pyramid: [], towers: [] }, POS = SHAPES.turtle;
   [12, 8, 10, 12, 12, 10, 8, 12].forEach(function (w, y) {
     var x0 = (12 - w) / 2;
     for (var i = 0; i < w; i++) POS.push({ x: x0 + i, y: y, z: 0 });
@@ -17,6 +24,10 @@
     for (var yy = 0; yy < L[2]; yy++) for (var xx = 0; xx < L[2]; xx++) POS.push({ x: L[0] + xx, y: L[1] + yy, z: k + 1 });
   });
   POS.push({ x: 5.5, y: 3.5, z: 4 });
+  function block(to, x, y, z, w, h) { for (var r = 0; r < h; r++) for (var c = 0; c < w; c++) to.push({ x: x + c, y: y + r, z: z }); }
+  block(SHAPES.pyramid, 1.5, 1, 0, 10, 6); block(SHAPES.pyramid, 2.5, 2, 1, 8, 4); block(SHAPES.pyramid, 3.5, 3, 2, 6, 2);
+  [[0.5, 0], [8.5, 0], [0.5, 5], [8.5, 5]].forEach(function (p) { block(SHAPES.towers, p[0], p[1], 0, 4, 3); block(SHAPES.towers, p[0] + 1, p[1], 1, 2, 3); block(SHAPES.towers, p[0] + 1, p[1] + 1, 2, 2, 1); });
+  block(SHAPES.towers, 5, 3, 0, 3, 2);
 
   /* ---------- tile faces: 34 kinds x4 + 4 flowers + 4 seasons ---------- */
   var KINDS = [];
@@ -36,8 +47,11 @@
     return GK.shuffle(pairs);
   }
 
-  var tiles = [], sel = null, history = [], startTime = 0, elapsed = 0, timer = 0, won = false, TW = 40, TH = 52, D = 4;
+  var tiles = [], sel = null, hints = 0, startTime = 0, elapsed = 0, timer = 0, won = false, TW = 40, TH = 52, D = 4;
 
+  var hist = GK.history(function () { return tiles.map(function (t) { return t.gone; }); }, function (h) { tiles.forEach(function (t, i) { t.gone = h[i]; }); sel = null; GK.cancelLater(); GK.hideOverlay(); refresh(); },
+    { undo: area.querySelector('[data-act="undo"]'), redo: area.querySelector('[data-act="redo"]'), ok: function () { return !won; } });
+  function undo() { hist.undo(); }
   function overlaps(a, b) { return Math.abs(a.x - b.x) < 1 && Math.abs(a.y - b.y) < 1; }
   function isFree(t, list) {
     var left = false, right = false;
@@ -72,7 +86,7 @@
 
   function newGame() {
     clearInterval(timer);
-    board.innerHTML = "";
+    board.innerHTML = ""; GK.cancelLater(); hist.clear(); hints = 0; POS = SHAPES[opt("shape")];
     tiles = POS.map(function (p, i) { return { id: i, x: p.x, y: p.y, z: p.z, gone: false }; });
     assignFaces(tiles, pairList());
     tiles.forEach(function (t) {
@@ -82,7 +96,7 @@
       board.appendChild(t.el);
     });
     paintFaces();
-    sel = null; history = []; won = false; elapsed = 0; startTime = 0;
+    sel = null; won = false; elapsed = 0; startTime = 0;
     layout(); refresh();
   }
   function paintFaces() { tiles.forEach(function (t) { t.el.innerHTML = t.face.html; }); }
@@ -91,7 +105,7 @@
   function layout() {
     var full = !!document.fullscreenElement;
     var availW = Math.min(area.clientWidth - 24, 1000);
-    var availH = full ? area.clientHeight - 70 : Math.max(window.innerHeight - 270, 320);
+    var availH = full ? area.clientHeight - 70 : Math.max(window.innerHeight - 310, 320);
     TW = Math.floor(Math.min(availW / 15.6, availH / (8 * 1.32 + 0.6)));
     TW = Math.max(TW, 18);
     TH = Math.round(TW * 1.32);
@@ -122,10 +136,11 @@
     stats();
   }
   function stats() {
-    var b = GK.best("time");
-    GK.stats({ Tiles: left().length, Matches: freePairs().length, Time: GK.time(elapsed), Best: b ? GK.time(b) : "–" });
+    var b = GK.best(key()), o = { Tiles: left().length, "Pairs open": freePairs().length };
+    if (opt("time")) { o.Time = GK.time(elapsed); if (b) o.Best = GK.time(b); } GK.stats(o);
   }
-  function tick() { if (!won && startTime) { elapsed = Math.floor((Date.now() - startTime) / 1000); stats(); } }
+  function key() { return "time-" + opt("shape"); }
+  function tick() { if (!won && startTime) { elapsed = Math.floor((GK.now() - startTime) / 1000); stats(); } }
   function shake(t) { t.el.classList.remove("shake"); void t.el.offsetWidth; t.el.classList.add("shake"); GK.sfx("bad"); }
 
   board.addEventListener("click", function (e) {
@@ -135,11 +150,10 @@
     if (t.gone) return;
     clearHint();
     if (!isFree(t, tiles)) { shake(t); return; }
-    if (!startTime) { startTime = Date.now(); timer = setInterval(tick, 1000); }
+    if (!startTime) { startTime = GK.now(); timer = setInterval(tick, 1000); }
     if (sel === t) { sel = null; refresh(); return; }
     if (sel && same(sel, t)) {
-      sel.gone = t.gone = true;
-      history.push([sel, t]);
+      hist.push(); sel.gone = t.gone = true;
       sel = null; GK.sfx("score"); refresh(); check();
       return;
     }
@@ -149,26 +163,20 @@
   function check() {
     if (!left().length) {
       won = true; clearInterval(timer);
-      var b = GK.best("time", elapsed, true);
+      var b = GK.best(key(), elapsed, true);
       GK.sfx("win"); stats();
-      GK.overlay({ title: "Board cleared!", text: "You matched all 144 tiles in " + GK.time(elapsed) + "." + (b.isNew ? " New best time!" : ""),
-        buttons: [{ label: "Play again", onClick: newGame }] });
+      GK.later(function () { GK.overlay({ title: "Table cleared", text: b.isNew ? "Your fastest time on this layout." : "", stats: [["Tiles", tiles.length], ["Time", GK.time(elapsed)], ["Hints", hints]], buttons: [{ label: "Play again", onClick: newGame }] }); }, 400);
     } else if (!freePairs().length) {
-      GK.overlay({ title: "No more matches", text: "There are no free pairs left. Shuffle the remaining tiles or undo a move.",
+      GK.overlay({ title: "No pairs left", text: "None of the open tiles match. Shuffle what is left, or take moves back.",
         buttons: [{ label: "Shuffle", onClick: shuffle }, { label: "Undo", onClick: undo }] });
     }
-  }
-  function undo() {
-    if (!history.length || won) return;
-    var p = history.pop();
-    p[0].gone = p[1].gone = false; sel = null; GK.sfx("move"); refresh();
   }
   function clearHint() { tiles.forEach(function (t) { t.el.classList.remove("hint"); }); }
   function hint() {
     clearHint();
     var p = freePairs();
     if (!p.length) { check(); return; }
-    var pick = p[Math.floor(Math.random() * p.length)];
+    hints++; var pick = p[Math.floor(Math.random() * p.length)];
     pick[0].el.classList.add("hint"); pick[1].el.classList.add("hint");
     setTimeout(clearHint, 1800);
   }
@@ -188,18 +196,14 @@
     var before = tiles.map(function (t) { return t.gone; });
     assignFaces(rest, GK.shuffle(pairs));
     tiles.forEach(function (t, k) { t.gone = before[k]; });
-    history = []; sel = null; paintFaces(); refresh(); GK.toast("Tiles shuffled");
+    hist.clear(); sel = null; paintFaces(); refresh(); GK.toast("Tiles shuffled");
   }
 
-  area.querySelector(".mj-bar").addEventListener("click", function (e) {
-    var b = e.target.closest("button"); if (!b) return;
-    if (b.dataset.a === "undo") undo(); else if (b.dataset.a === "hint") hint(); else shuffle();
-  });
-  window.addEventListener("keydown", function (e) {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); }
-    else if (e.key.toLowerCase() === "h" && !e.ctrlKey && e.target.tagName !== "INPUT") hint();
-  });
+  area.querySelector('[data-act="hint"]').addEventListener("click", hint);
+  area.querySelector('[data-act="shuffle"]').addEventListener("click", function () { if (!won) shuffle(); });
+  window.addEventListener("keydown", function (e) { if (e.key.toLowerCase() === "h" && !e.ctrlKey && GK.isPlaying()) hint(); });
   window.addEventListener("resize", layout);
   GK.onRestart(newGame);
+  window.__mj = { pair: function () { var p = freePairs()[0]; if (p) { p[0].el.click(); p[1].el.click(); } return left().length; }, left: function () { return left().length; }, undo: undo, redo: hist.redo, shuffle: shuffle };
   newGame();
 })();

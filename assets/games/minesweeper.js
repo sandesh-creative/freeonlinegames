@@ -3,15 +3,25 @@
   "use strict";
   var LEVELS = { beginner: { r: 9, c: 9, m: 10, name: "Beginner" }, intermediate: { r: 16, c: 16, m: 40, name: "Intermediate" }, expert: { r: 16, c: 30, m: 99, name: "Expert" } };
   var area = GK.area;
-  area.innerHTML = '<div class="ms-wrap"><div class="ms-bar"><label class="sr-only" for="ms-level">Level</label><select id="ms-level">' +
-    '<option value="beginner">Beginner 9×9</option><option value="intermediate">Intermediate 16×16</option><option value="expert">Expert 16×30</option></select>' +
-    '<button class="btn sm ghost" data-a="flag" aria-pressed="false">🚩 Flag mode</button></div><div class="ms-scroll"><div class="ms-grid"></div></div></div>';
-  var gridEl = area.querySelector(".ms-grid"), levelSel = area.querySelector("#ms-level"), flagBtn = area.querySelector('[data-a="flag"]');
-  levelSel.value = GK.store("ms:level") || "beginner";
-  var R, C, M, cells, els, started, over, opened, flags, t0, timer = 0, elapsed, flagMode = false;
+  var custom = function () { return opt("level") === "custom"; };
+  var opt = GK.options([
+    { k: "level", label: "Field", t: "select", o: [["beginner", "Beginner, 9 × 9, 10 mines"], ["intermediate", "Intermediate, 16 × 16, 40 mines"], ["expert", "Expert, 16 × 30, 99 mines"], ["custom", "Your own size"]], d: "beginner", restart: true, redraw: true, on: function (v) { levelSel.value = v; } },
+    { k: "rows", label: "Rows", t: "range", min: 6, max: 24, d: 12, when: custom, restart: true },
+    { k: "cols", label: "Columns", t: "range", min: 6, max: 30, d: 12, when: custom, restart: true },
+    { k: "dens", label: "Mines", t: "range", min: 8, max: 25, d: 15, when: custom, restart: true, fmt: function (x) { return x + "% of squares"; } },
+    { k: "flag", label: "A tap places a flag", note: "Same as the Flag button above the field", t: "toggle", d: false, on: tool },
+    { k: "q", label: "Question marks", note: "The second right-click gives a question mark", t: "toggle", d: false }
+  ]);
+  area.innerHTML = '<div class="ms-wrap"><div class="bd-bar"><label class="sr-only" for="ms-level">Field</label><select id="ms-level" class="bd-btn">' +
+    '<option value="beginner">Beginner 9 × 9</option><option value="intermediate">Intermediate 16 × 16</option><option value="expert">Expert 16 × 30</option><option value="custom">Your own size</option></select>' + GK.tool("flag", "Flag") + '</div><div class="ms-scroll"><div class="ms-grid"></div></div></div>';
+  var gridEl = area.querySelector(".ms-grid"), levelSel = area.querySelector("#ms-level"), flagBtn = area.querySelector('[data-act="flag"]');
+  levelSel.value = opt("level");
+  function tool() { flagBtn.setAttribute("aria-pressed", opt("flag")); }
+  tool();
+  var R, C, M, cells, els, started, over, opened, flags, t0, timer = 0, elapsed, clicks;
 
   function newGame() {
-    var L = LEVELS[levelSel.value];
+    var L = LEVELS[opt("level")] || { r: opt("rows"), c: opt("cols"), m: Math.round(opt("rows") * opt("cols") * opt("dens") / 100) };
     R = L.r; C = L.c; M = L.m;
     var narrow = area.clientWidth < 640;
     if (narrow && C > R) { var tmp = R; R = C; C = tmp; } // tall board on phones
@@ -19,17 +29,17 @@
     gridEl.innerHTML = "";
     gridEl.style.setProperty("--cols", C);
     for (var i = 0; i < R * C; i++) {
-      cells.push({ mine: false, n: 0, open: false, flag: false });
+      cells.push({ mine: false, n: 0, open: false, flag: false, q: false });
       var b = document.createElement("button"); b.type = "button"; b.className = "ms-c"; b.dataset.i = i;
       b.setAttribute("aria-label", "Closed");
       gridEl.appendChild(b); els.push(b);
     }
-    started = false; over = false; opened = 0; flags = 0; elapsed = 0; clearInterval(timer);
+    started = false; over = false; opened = 0; flags = 0; elapsed = 0; clicks = 0; clearInterval(timer);
     size(); stats();
   }
   function size() {
     var full = !!document.fullscreenElement;
-    var w = area.clientWidth - 50, h = (full ? area.clientHeight - 80 : window.innerHeight - 260);
+    var w = area.clientWidth - 50, h = (full ? area.clientHeight - 80 : window.innerHeight - 330);
     var s = Math.floor(Math.min((w - C * 2) / C, (h - R * 2) / R, 40));
     gridEl.style.setProperty("--s", Math.max(s, 26) + "px");
   }
@@ -49,8 +59,8 @@
     for (i = 0; i < R * C; i++) cells[i].n = nb(i).filter(function (j) { return cells[j].mine; }).length;
   }
   function stats() {
-    var b = GK.best("time-" + levelSel.value);
-    GK.stats({ Mines: M - flags, Time: GK.time(elapsed), Best: b ? GK.time(b) : "–" });
+    var b = !custom() && GK.best("time-" + opt("level")), o = { "Mines left": M - flags, Time: GK.time(elapsed) };
+    if (b) o.Best = GK.time(b); GK.stats(o);
   }
   function paint(i) {
     var c = cells[i], el = els[i];
@@ -60,14 +70,14 @@
       el.setAttribute("aria-label", c.n ? c.n + " mines nearby" : "Empty");
     } else {
       el.className = "ms-c";
-      el.innerHTML = c.flag ? '<span class="flag">🚩</span>' : "";
-      el.setAttribute("aria-label", c.flag ? "Flagged" : "Closed");
+      el.innerHTML = c.flag ? '<span class="flag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3v17" stroke="#2c2620" stroke-width="2.4"/><path d="M4 21h9" stroke="#2c2620" stroke-width="3"/><path d="M9 3l10 5-10 5z" fill="#b3261e"/></svg></span>' : c.q ? "?" : "";
+      el.setAttribute("aria-label", c.flag ? "Flagged" : c.q ? "Question mark" : "Closed");
     }
   }
   function open(i) {
     var c = cells[i];
     if (c.open || c.flag) return;
-    if (!started) { plant(i); started = true; t0 = Date.now(); timer = setInterval(function () { elapsed = Math.floor((Date.now() - t0) / 1000); stats(); }, 1000); }
+    if (!started) { plant(i); started = true; t0 = GK.now(); timer = setInterval(function () { elapsed = Math.floor((GK.now() - t0) / 1000); stats(); }, 1000); }
     if (c.mine) { lose(i); return; }
     var stack = [i];
     while (stack.length) {
@@ -89,7 +99,7 @@
   function toggleFlag(i) {
     var c = cells[i];
     if (c.open || over) return;
-    c.flag = !c.flag; flags += c.flag ? 1 : -1;
+    if (c.flag) { c.flag = false; flags--; c.q = opt("q"); } else if (c.q) c.q = false; else { c.flag = true; flags++; }
     GK.sfx("move"); paint(i); stats();
   }
   function reveal(boomAt) {
@@ -100,17 +110,16 @@
   }
   function lose(i) {
     over = true; clearInterval(timer); reveal(i); GK.sfx("boom");
-    setTimeout(function () { GK.overlay({ title: "Boom!", text: "You hit a mine. Have another go?", buttons: [{ label: "New game", onClick: newGame }, { label: "View board" }] }); }, 600);
+    GK.later(function () { GK.overlay({ title: "That was a mine", stats: [["Cleared", Math.round(opened / (R * C - M) * 100) + "%"], ["Time", GK.time(elapsed)]], buttons: [{ label: "New field", onClick: newGame }, { label: "Look at the field" }] }); }, 700);
   }
   function win() {
     over = true; clearInterval(timer);
-    elapsed = Math.floor((Date.now() - t0) / 1000);
+    elapsed = Math.floor((GK.now() - t0) / 1000);
     cells.forEach(function (c, i) { if (c.mine && !c.flag) { c.flag = true; paint(i); } });
     flags = M;
-    var b = GK.best("time-" + levelSel.value, elapsed, true);
+    var b = custom() ? {} : GK.best("time-" + opt("level"), elapsed, true);
     stats(); GK.sfx("win");
-    GK.overlay({ title: "You cleared the field!", text: LEVELS[levelSel.value].name + " in " + GK.time(elapsed) + "." + (b.isNew ? " New best time!" : ""),
-      buttons: [{ label: "Play again", onClick: newGame }] });
+    GK.later(function () { GK.overlay({ title: "Field cleared", text: b.isNew ? "Your fastest time on this field." : "", stats: [["Field", custom() ? R + " × " + C : LEVELS[opt("level")].name], ["Mines", M], ["Time", GK.time(elapsed)]], buttons: [{ label: "Play again", onClick: newGame }, { label: "Look at the field" }] }); }, 400);
   }
 
   var pressT = 0, longFired = false;
@@ -125,7 +134,7 @@
     if (longFired) { longFired = false; return; }
     var i = +el.dataset.i;
     if (cells[i].open) { chord(i); return; }
-    if (flagMode) toggleFlag(i); else open(i);
+    if (opt("flag")) toggleFlag(i); else open(i);
   });
   gridEl.addEventListener("contextmenu", function (e) {
     var el = e.target.closest(".ms-c"); if (!el) return;
@@ -134,10 +143,14 @@
     var i = +el.dataset.i;
     if (cells[i].open) chord(i); else toggleFlag(i);
   });
-  flagBtn.addEventListener("click", function () { flagMode = !flagMode; flagBtn.setAttribute("aria-pressed", flagMode ? "true" : "false"); });
-  levelSel.addEventListener("change", function () { GK.store("ms:level", levelSel.value); newGame(); });
+  flagBtn.addEventListener("click", function () { GK.setOpt("flag", !opt("flag")); });
+  levelSel.addEventListener("change", function () { GK.setOpt("level", levelSel.value); if (custom()) GK.openSettings(); });
+  gridEl.addEventListener("keydown", function (e) { // arrows walk the field, F or Space flags
+    var i = els.indexOf(e.target), d = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -C, ArrowDown: C }[e.key]; if (i < 0) return;
+    if (d) { e.preventDefault(); if (els[i + d]) els[i + d].focus(); } else if (e.key === " " && !over) { e.preventDefault(); toggleFlag(i); }
+  });
   window.addEventListener("resize", size);
   GK.onRestart(newGame);
-  window.__ms = { cells: function () { return cells; } };
+  window.__ms = { cells: function () { return cells; }, open: open, state: function () { return { over: over, R: R, C: C, M: M }; } };
   newGame();
 })();

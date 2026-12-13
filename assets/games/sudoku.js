@@ -69,17 +69,24 @@
 
   /* ---------- UI ---------- */
   var area = GK.area;
+  var opt = GK.options([
+    { k: "level", label: "Puzzle", t: "select", o: [["daily", "Daily Sudoku (today)"], ["easy", "Easy"], ["medium", "Medium"], ["hard", "Hard"], ["expert", "Expert"]], d: "daily", on: function (v) { levelSel.value = v; GK.hideOverlay(); start(v, false); } },
+    { k: "check", label: "Show mistakes in red", t: "toggle", d: true, on: function () { render(); } },
+    { k: "limit", label: "Stop after three mistakes", t: "toggle", d: false, on: function () { stats(); } },
+    { k: "auto", label: "Fill in the notes for me", note: "Every digit that still fits is written small in the square", t: "toggle", d: false, on: function (v) { if (v && G && !G.done) { push(); fillNotes(); save(); render(); } } },
+    { k: "hl", label: "Highlight", o: [["all", "Lines and digits"], ["same", "Same digits"], ["off", "Nothing"]], d: "all", on: function () { render(); } }
+  ]);
   var I = function (p) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + p + "</svg>"; };
   area.innerHTML = '<div class="su-wrap"><div class="su-grid" role="grid" aria-label="Sudoku grid"></div><div class="su-side">' +
     '<label class="sr-only" for="su-level">Puzzle</label><select id="su-level"><option value="daily">Daily Sudoku (today)</option><option value="easy">Easy</option>' +
     '<option value="medium">Medium</option><option value="hard">Hard</option><option value="expert">Expert</option></select>' +
-    '<div class="su-tools"><button data-t="undo">' + I('<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-15-6.7L3 13"/>') + 'Undo</button>' +
+    '<div class="su-tools"><button data-t="undo">' + GK.icon.undo + 'Undo</button><button data-t="redo">' + GK.icon.redo + 'Redo</button>' +
     '<button data-t="erase">' + I('<path d="M20 20H8l-5-5 10-10 8 8-6 7"/>') + 'Erase</button>' +
     '<button data-t="notes" aria-pressed="false">' + I('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/>') + 'Notes</button>' +
     '<button data-t="hint">' + I('<path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>') + 'Hint</button></div>' +
-    '<div class="su-pad"></div><label class="su-check"><input type="checkbox" id="su-check" checked> Show mistakes in red</label></div></div>';
+    '<div class="su-pad"></div></div></div>';
   var gridEl = area.querySelector(".su-grid"), padEl = area.querySelector(".su-pad"), levelSel = area.querySelector("#su-level");
-  var checkBox = area.querySelector("#su-check"), notesBtn = area.querySelector('[data-t="notes"]');
+  var notesBtn = area.querySelector('[data-t="notes"]');
   var cellEls = [], padBtns = [];
   for (var i = 0; i < 81; i++) {
     var b = document.createElement("button");
@@ -92,7 +99,6 @@
   }
 
   var G = null, sel = -1, notesMode = false, timer = 0;
-  checkBox.checked = GK.store("sudoku:check") !== false;
 
   function start(level, fresh) {
     var saved = GK.store("sudoku:game");
@@ -101,32 +107,37 @@
       var rnd = level === "daily" ? GK.rng(GK.dailySeed(11)) : Math.random;
       var p = generate(level, rnd);
       G = { level: level, day: GK.today(), puzzle: p.puzzle, solution: p.solution, vals: p.puzzle.slice(), notes: new Array(81).fill(0),
-        time: 0, mistakes: 0, hints: 0, done: false, hist: [] };
+        time: 0, mistakes: 0, hints: 0, done: false, hist: [], fut: [] };
+      if (opt("auto")) fillNotes();
       if (level === "daily" && GK.dailyDone("sudoku")) G.alreadyDone = true;
     }
-    levelSel.value = level;
+    G.fut = G.fut || []; levelSel.value = level;
     sel = G.puzzle.indexOf(0);
     save(); render();
     clearInterval(timer);
-    timer = setInterval(function () { if (!G.done && !document.hidden && !GK.overlayOpen()) { G.time++; stats(); if (G.time % 5 === 0) save(); } }, 1000);
+    timer = setInterval(function () { if (!G.done && GK.running() && !GK.overlayOpen()) { G.time++; stats(); if (G.time % 5 === 0) save(); } }, 1000);
   }
-  function save() { var copy = Object.assign({}, G); copy.hist = G.hist.slice(-40); GK.store("sudoku:game", copy); }
+  function save() { var copy = Object.assign({}, G); copy.hist = G.hist.slice(-40); copy.fut = G.fut.slice(-40); GK.store("sudoku:game", copy); }
   function stats() {
     var name = LEVELS[G.level].name + (G.level === "daily" ? " #" + GK.dayNumber() : "");
-    GK.stats({ Puzzle: name, Mistakes: G.mistakes, Time: GK.time(G.time) });
+    GK.stats({ Puzzle: name, Mistakes: G.mistakes + (opt("limit") ? " of 3" : ""), Time: GK.time(G.time) });
   }
   function peers(i) {
     var r = i / 9 | 0, c = i % 9;
     return function (j) { return (j / 9 | 0) === r || j % 9 === c || box(j) === box(i); };
   }
+  function fits(i) { var m = 0, p = peers(i), j, used = 0; for (j = 0; j < 81; j++) if (p(j) && j !== i) used |= 1 << G.vals[j]; for (j = 1; j < 10; j++) if (!(used & (1 << j))) m |= 1 << j; return m; }
+  function fillNotes() { for (var i = 0; i < 81; i++) G.notes[i] = G.vals[i] ? 0 : fits(i); }
   function render() {
+    if (!G) return;
+    var hl = opt("hl");
     var isPeer = sel >= 0 ? peers(sel) : function () { return false; }, selVal = sel >= 0 ? G.vals[sel] : 0;
     var counts = new Array(10).fill(0);
     for (var i = 0; i < 81; i++) {
       var el = cellEls[i], v = G.vals[i], given = G.puzzle[i] !== 0;
       if (v) counts[v]++;
-      var bad = v && !given && checkBox.checked && v !== G.solution[i];
-      el.className = "su-cell" + (given ? " given" : "") + (i === sel ? " sel" : (v && v === selVal ? " same" : (isPeer(i) ? " peer" : ""))) + (bad ? " bad" : "");
+      var bad = v && !given && opt("check") && v !== G.solution[i];
+      el.className = "su-cell" + (given ? " given" : "") + (i === sel ? " sel" : (hl !== "off" && v && v === selVal ? " same" : (hl === "all" && isPeer(i) ? " peer" : ""))) + (bad ? " bad" : "");
       if (v) el.textContent = v;
       else if (G.notes[i]) {
         var h = '<span class="su-notes">';
@@ -141,9 +152,11 @@
       b.disabled = left <= 0;
     });
     notesBtn.setAttribute("aria-pressed", notesMode ? "true" : "false");
+    area.querySelector('[data-t="undo"]').disabled = !G.hist.length || G.done; area.querySelector('[data-t="redo"]').disabled = !G.fut.length || G.done;
     stats();
   }
-  function push() { G.hist.push({ v: G.vals.slice(), n: G.notes.slice() }); if (G.hist.length > 60) G.hist.shift(); }
+  function shot() { return { v: G.vals.slice(), n: G.notes.slice() }; }
+  function push() { G.hist.push(shot()); G.fut = []; if (G.hist.length > 60) G.hist.shift(); }
   function enter(n) {
     if (G.done || sel < 0 || G.puzzle[sel]) return;
     if (notesMode && n) {
@@ -152,9 +165,9 @@
     }
     if (G.vals[sel] === n) return;
     push();
-    G.vals[sel] = n; G.notes[sel] = 0;
+    G.vals[sel] = n; G.notes[sel] = !n && opt("auto") ? fits(sel) : 0;
     if (n) {
-      if (n !== G.solution[sel]) { G.mistakes++; if (checkBox.checked) GK.sfx("bad"); }
+      if (n !== G.solution[sel]) { G.mistakes++; if (opt("check") || opt("limit")) GK.sfx("bad"); else GK.sfx("place"); if (opt("limit") && G.mistakes >= 3) { save(); render(); return out(); } }
       else {
         GK.sfx("place");
         var isPeer = peers(sel);
@@ -164,6 +177,13 @@
     }
     save(); render(); checkDone();
   }
+  function out() {
+    G.done = true; save(); render(); GK.sfx("lose");
+    GK.overlay({ title: "Three mistakes", text: "You can start the same puzzle again from the beginning, or take a new one.", stats: [["Puzzle", LEVELS[G.level].name], ["Time", GK.time(G.time)]],
+      buttons: [{ label: "Same puzzle again", onClick: function () { G.done = false; G.vals = G.puzzle.slice(); G.notes = new Array(81).fill(0); if (opt("auto")) fillNotes(); G.mistakes = 0; G.hints = 0; G.time = 0; G.hist = []; G.fut = []; save(); render(); } },
+        { label: "New puzzle", onClick: function () { go(G.level === "daily" ? "medium" : G.level); } }] });
+  }
+  function go(level) { if (opt("level") === level) start(level, true); else GK.setOpt("level", level); }
   function flashUnits(i) {
     var r = i / 9 | 0, c = i % 9, b = box(i), groups = [[], [], []];
     for (var j = 0; j < 81; j++) {
@@ -183,9 +203,9 @@
     var best = GK.best("time-" + G.level, G.time, true);
     if (G.level === "daily") GK.markDaily("sudoku");
     GK.sfx("win");
-    GK.overlay({ title: "Solved!", text: LEVELS[G.level].name + " puzzle in " + GK.time(G.time) + " with " + G.mistakes + " mistake" + (G.mistakes === 1 ? "" : "s") +
-      (G.hints ? " and " + G.hints + " hint" + (G.hints === 1 ? "" : "s") : "") + "." + (best.isNew ? " New best time!" : ""),
-      buttons: [{ label: G.level === "daily" ? "Play a Medium puzzle" : "New " + LEVELS[G.level].name + " puzzle", onClick: function () { start(G.level === "daily" ? "medium" : G.level, true); } }] });
+    GK.overlay({ title: "Solved", text: best.isNew ? "That is your fastest " + LEVELS[G.level].name + " puzzle." : "",
+      stats: [["Puzzle", LEVELS[G.level].name], ["Time", GK.time(G.time)], ["Mistakes", G.mistakes], ["Hints", G.hints]],
+      buttons: [{ label: G.level === "daily" ? "Play a Medium puzzle" : "New " + LEVELS[G.level].name + " puzzle", onClick: function () { go(G.level === "daily" ? "medium" : G.level); } }] });
   }
   function hint() {
     if (G.done) return;
@@ -201,10 +221,9 @@
     enter(G.solution[target]);
     notesMode = wasNotes; render();
   }
-  function undo() {
-    if (!G.hist.length || G.done) return;
-    var h = G.hist.pop(); G.vals = h.v; G.notes = h.n; GK.sfx("move"); save(); render();
-  }
+  function step(from, to) { if (!from.length || G.done) return; to.push(shot()); var h = from.pop(); G.vals = h.v; G.notes = h.n; GK.sfx("move"); save(); render(); }
+  function undo() { step(G.hist, G.fut); }
+  function redo() { step(G.fut, G.hist); }
 
   gridEl.addEventListener("click", function (e) {
     var el = e.target.closest(".su-cell"); if (!el) return;
@@ -214,14 +233,13 @@
   area.querySelector(".su-tools").addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b) return;
     var t = b.dataset.t;
-    if (t === "undo") undo(); else if (t === "erase") enter(0); else if (t === "hint") hint();
+    if (t === "undo") undo(); else if (t === "redo") redo(); else if (t === "erase") enter(0); else if (t === "hint") hint();
     else { notesMode = !notesMode; render(); }
   });
-  checkBox.addEventListener("change", function () { GK.store("sudoku:check", checkBox.checked); render(); });
-  levelSel.addEventListener("change", function () { start(levelSel.value, levelSel.value !== "daily"); });
+  levelSel.addEventListener("change", function () { GK.setOpt("level", levelSel.value); });
+  GK.undoKeys(undo, redo);
   window.addEventListener("keydown", function (e) {
     if (!G || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (/^[1-9]$/.test(e.key)) { enter(+e.key); return; }
     if (e.key === "Backspace" || e.key === "Delete" || e.key === "0") { enter(0); return; }
@@ -241,9 +259,8 @@
     area.querySelector(".su-wrap").style.setProperty("--c", c + "px");
   }
   window.addEventListener("resize", size);
-  GK.onRestart(function () { start(levelSel.value === "daily" ? "daily" : levelSel.value, levelSel.value !== "daily"); });
-  window.__sudoku = { generate: generate, countSolutions: countSolutions, state: function () { return G; } };
+  GK.onRestart(function () { var l = opt("level"); if (l === "daily") GK.store("sudoku:game", null); start(l, l !== "daily"); });
+  window.__sudoku = { generate: generate, countSolutions: countSolutions, state: function () { return G; }, enter: function (i, n) { sel = i; enter(n); }, undo: undo, redo: redo };
   size();
-  var last = GK.store("sudoku:game");
-  start(last && !last.done && (last.level !== "daily" || last.day === GK.today()) ? last.level : "daily", false);
+  start(opt("level"), false);
 })();
