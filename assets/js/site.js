@@ -268,7 +268,7 @@
     };
     document.getElementById("splash-play").addEventListener("click", go);
     window.addEventListener("keydown", function (e) {
-      if (document.body.contains(splash) && !splash.classList.contains("out") && (e.key === "Enter" || e.key === " ") &&
+      if (document.body.contains(splash) && !splash.classList.contains("out") && (e.key === "Enter" || e.key === " ") && e.target.id !== "splash-help" &&
         (e.target === document.body || splash.contains(e.target))) { e.preventDefault(); e.stopImmediatePropagation(); go(); }
     }, true);
     document.getElementById("splash-play").focus({ preventScroll: true });

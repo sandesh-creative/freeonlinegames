@@ -220,7 +220,7 @@
   var panel = null, panelBtn = null, dirty = false;
   GK.closePanel = function () {
     if (!panel) return;
-    panel.remove(); panel = null;
+    panel.off(); panel.remove(); panel = null;
     if (panelBtn) { panelBtn.setAttribute("aria-expanded", "false"); panelBtn.focus({ preventScroll: true }); panelBtn = null; }
     if (dirty) { dirty = false; clearPause("panel"); GK.restart(); GK.toast("New game with your settings"); }
     else if (reasons.user) clearPause("panel"); else easeIn("panel");
@@ -240,7 +240,14 @@
       if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
       else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
     });
-    stage.appendChild(panel); btn.setAttribute("aria-expanded", "true");
+    stage.appendChild(panel); btn.setAttribute("aria-expanded", "true"); place();
+    function place() { // a board that runs past the screen edge: keep the sheet inside the part you can see
+      if (!panel) return; var r = stage.getBoundingClientRect(), vh = window.innerHeight, sh = panel.querySelector(".gk-sheet");
+      panel.style.top = panel.style.bottom = ""; sh.style.maxHeight = ""; if (document.fullscreenElement) return;
+      panel.style.top = Math.max(0, Math.min(66 - r.top, r.height - 380)) + "px"; panel.style.bottom = Math.max(0, Math.min(r.bottom - vh, r.height - 380)) + "px"; sh.style.maxHeight = "100%";
+    }
+    window.addEventListener("resize", place); window.addEventListener("scroll", place, { passive: true });
+    panel.off = function () { window.removeEventListener("resize", place); window.removeEventListener("scroll", place); };
     panel.querySelector(".gk-x").focus({ preventScroll: true });
   }
 
@@ -326,8 +333,42 @@
   GK.calm = function () { return GK.store("calm") === true; };
   var setBtn = document.getElementById("btn-settings"), helpBtn = document.getElementById("btn-help");
   if (setBtn) setBtn.addEventListener("click", function () { openPanel("Settings", setBtn, fillSettings); });
+  /* guide language: what the player chose, else Hindi for a Hindi browser or a device set to Indian time */
+  var guide = GK.store("guide"), zone = ""; try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (e) {}
+  if (guide !== "hi" && guide !== "en") guide = (navigator.languages || [navigator.language]).some(function (l) { return /^hi\b/i.test(l); }) || /Kolkata|Calcutta/.test(zone) ? "hi" : "en";
+  function setGuide(v) { guide = v; document.documentElement.dataset.guide = v; document.querySelectorAll("#splash-help span, #btn-help span").forEach(function (s) { s.textContent = v === "hi" ? "कैसे खेलें" : "How to play"; }); }
+  setGuide(guide);
+  /* the clip: the caption that belongs to the moment lights up, a tap on a caption jumps there */
+  function demo(box, auto) {
+    var v = box.querySelector("video"), t = box.dataset.t.split(",").map(Number), now = -1;
+    function light() { var i = 0; while (i + 1 < t.length && v.currentTime >= t[i + 1] - 0.05) i++; if (i === now) return; now = i; box.querySelectorAll(".demo-steps").forEach(function (ol) { [].forEach.call(ol.children, function (li, k) { li.classList.toggle("on", k === i); }); }); }
+    /* fetched whole (100 to 400 KB): jumping around then works on every server and phone */
+    var ready = null;
+    function load() { return ready || (ready = fetch(v.getAttribute("src")).then(function (r) { if (!r.ok) throw 0; return r.blob(); }).then(function (b) { v.src = URL.createObjectURL(b); return new Promise(function (ok) { v.addEventListener("loadedmetadata", ok, { once: true }); v.load(); }); }).catch(function () {})); }
+    function play(at) { v.muted = true; load().then(function () { if (!v.isConnected) return; if (typeof at === "number") v.currentTime = at; var p = v.play(); if (p) p.catch(function () {}); }); }
+    v.addEventListener("timeupdate", light); v.addEventListener("play", function () { box.classList.add("playing"); }); v.addEventListener("pause", function () { box.classList.remove("playing"); });
+    v.addEventListener("error", function () { box.classList.add("failed"); });
+    box.addEventListener("click", function (e) {
+      var li = e.target.closest(".demo-steps li");
+      if (li) play(t[[].indexOf.call(li.parentNode.children, li)] + 0.06);
+      else if (e.target.closest(".demo-v")) { if (v.paused) play(); else v.pause(); }
+    });
+    light(); if (auto && !(window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches)) play();
+  }
+  var pageDemo = document.querySelector("#watch .demo"); if (pageDemo) demo(pageDemo);
+  var splashHelp = document.getElementById("splash-help"); if (splashHelp && helpBtn) splashHelp.addEventListener("click", function () { helpBtn.click(); });
   if (helpBtn) helpBtn.addEventListener("click", function () {
     openPanel("How to play", helpBtn, function (pb) {
+      var sheet = pb.parentNode, tabs = document.createElement("div"); sheet.classList.add("help"); tabs.className = "gs-seg guide-lang"; tabs.setAttribute("role", "group"); tabs.setAttribute("aria-label", "Language");
+      tabs.innerHTML = '<button type="button" data-g="hi" lang="hi">हिंदी</button><button type="button" data-g="en" lang="en">English</button>'; sheet.querySelector(".gk-ph").insertBefore(tabs, sheet.querySelector(".gk-x"));
+      function paint() { tabs.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.g === guide); }); var h = sheet.querySelector(".gk-ph h2"); h.textContent = guide === "hi" ? "कैसे खेलें" : "How to play"; h.lang = guide; go.textContent = guide === "hi" ? "समझ गया, खेलें" : "Got it, play"; }
+      var foot = document.createElement("div"), go = document.createElement("button"); foot.className = "gk-pf"; go.type = "button"; go.className = "btn play"; foot.appendChild(go); sheet.appendChild(foot);
+      go.addEventListener("click", function () { GK.closePanel(); var s = document.getElementById("splash-play"); if (s) s.click(); });
+      tabs.addEventListener("click", function (e) { var b = e.target.closest("button"); if (b) { setGuide(b.dataset.g); GK.store("guide", guide); GK.sfx("click"); paint(); } });
+      paint();
+      var film = document.querySelector("#watch .demo"); if (film) { var pv = film.querySelector("video"); pv.pause(); film = film.cloneNode(true); film.className = "demo"; pb.appendChild(film); demo(film, true); }
+      var hi = document.createElement("div"), src = document.getElementById("hindi"); hi.className = "g-hi"; hi.lang = "hi"; hi.innerHTML = src ? src.innerHTML : ""; pb.appendChild(hi);
+      var en = document.createElement("div"); en.className = "g-en"; en.lang = "en"; pb.appendChild(en); pb = en;
       ["how", "controls", "tips"].forEach(function (id) { var el = document.getElementById(id); if (el) pb.insertAdjacentHTML("beforeend", el.innerHTML); });
       var keys = [["Full screen", "F"], ["Sound on or off", "M"]]; if (canPause) keys.unshift(["Pause", "P"]);
       if (!typing) pb.insertAdjacentHTML("beforeend", '<h2>Shortcuts</h2><table class="keys"><tbody>' + keys.map(function (k) { return "<tr><td>" + k[0] + "</td><td><kbd>" + k[1] + "</kbd></td></tr>"; }).join("") + "</tbody></table>");
