@@ -10,7 +10,7 @@
     { k: "cat", label: "Show the topic", t: "toggle", d: true, when: function () { return !friend(); }, on: function () { draw(); } }
   ]);
   area.innerHTML = '<div class="bd"><div class="bd-bar"><label class="sr-only" for="hm-theme">Topic</label><select id="hm-theme" class="bd-btn"></select>' +
-    '<span class="seg2"></span>' + GK.tool("hint", "Reveal a letter") + '</div>' +
+    '<span class="seg2"></span>' + GK.tool("clue", "Hint", "hint") + GK.tool("reveal", "Reveal a letter", "auto") + '</div>' +
     '<div class="hm-wrap"><svg class="hm-art" viewBox="0 0 200 220" aria-hidden="true">' +
     '<defs><linearGradient id="hmw" x1="0" x2="1"><stop offset="0" stop-color="#7a4a24"/><stop offset=".5" stop-color="#b07a46"/><stop offset="1" stop-color="#6a3d1c"/></linearGradient>' +
     '<radialGradient id="hmh" cx=".4" cy=".35"><stop offset="0" stop-color="#ffe8cc"/><stop offset="1" stop-color="#f4b183"/></radialGradient></defs>' +
@@ -21,7 +21,7 @@
     '<g class="p p0"><circle class="head" cx="130" cy="62" r="17"/><circle class="eye" cx="124" cy="60" r="2.4"/><circle class="eye" cx="136" cy="60" r="2.4"/><path class="mouth" d="M124 70q6 -4 12 0"/></g>' +
     '<path class="p p1 body" d="M130 79v56"/><path class="p p2 limb" d="M130 95l-22 22"/><path class="p p3 limb" d="M130 95l22 22"/>' +
     '<path class="p p4 limb" d="M130 135l-18 34"/><path class="p p5 limb" d="M130 135l18 34"/></svg>' +
-    '<div class="hm-main"><div class="hm-cat"></div><div class="hm-word" aria-live="polite"></div><div class="hm-lives"></div><form class="hm-set" hidden><label for="hm-own">Type a secret word while the other player looks away</label><div><input id="hm-own" maxlength="22" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Start</button></div></form></div></div>' +
+    '<div class="hm-main"><div class="hm-cat"></div><div class="hm-word" aria-live="polite"></div><div class="hm-clue" role="status"></div><div class="hm-lives"></div><form class="hm-set" hidden><label for="hm-own">Type a secret word while the other player looks away</label><div><input id="hm-own" maxlength="22" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn">Start</button></div></form></div></div>' +
     '<div class="hm-keys"></div></div>';
   var sel = area.querySelector("#hm-theme"), wordEl = area.querySelector(".hm-word"), keysEl = area.querySelector(".hm-keys"), art = area.querySelector(".hm-art");
   var setForm = area.querySelector(".hm-set"), own = area.querySelector("#hm-own");
@@ -35,7 +35,7 @@
   });
   var word = "", cat, guessed, wrong, over, asking, streak = GK.store("hm:streak") || 0, hints;
   function start() {
-    GK.cancelLater(); MAX = opt("lives"); sel.hidden = friend(); guessed = {}; wrong = 0; over = false; hints = 0; asking = friend(); setForm.hidden = !asking; own.value = "";
+    GK.cancelLater(); MAX = opt("lives"); sel.hidden = friend(); guessed = {}; wrong = 0; over = false; hints = 0; clued = ""; asking = friend(); setForm.hidden = !asking; own.value = "";
     if (asking) { word = ""; cat = ""; draw(); own.focus({ preventScroll: true }); return; }
     cat = opt("theme") || THEMES[Math.floor(Math.random() * THEMES.length)];
     var list = window.WORDS[cat], w; do { w = list[Math.floor(Math.random() * list.length)]; } while (w === word && list.length > 1); word = w;
@@ -46,7 +46,14 @@
     if (w.replace(/ /g, "").length < 2) { GK.toast("Use at least two letters, A to Z"); return; }
     word = w; asking = false; setForm.hidden = true; cat = "Your friend's word"; own.blur(); draw();
   });
+  var clued = "", clueBtn = area.querySelector('[data-act="clue"]'), clueEl = area.querySelector(".hm-clue");
+  function clue() { // says what the word means, in the language of the guide; free
+    var c = !friend() && window.CLUES[word]; clueBtn.hidden = friend(); clueBtn.disabled = !c || over || clued === word;
+    clueEl.innerHTML = c && clued === word ? '<span class="g-en" lang="en">' + c[0] + '</span><span class="g-hi" lang="hi">' + c[1] + "</span>" : "";
+  }
+  clueBtn.addEventListener("click", function () { if (over || asking) return; clued = word; GK.sfx("click"); clue(); });
   function draw() {
+    clue();
     area.querySelector(".hm-cat").textContent = asking ? "" : friend() ? cat : opt("cat") || over ? "Topic: " + cat : "";
     area.classList.toggle("asking", asking);
     wordEl.innerHTML = word.split("").map(function (ch) { if (ch === " ") return '<i class="gap"></i>'; return '<span class="' + (guessed[ch] ? "on" : "") + (over && !guessed[ch] ? " miss" : "") + '">' + (guessed[ch] || over ? ch : "") + "</span>"; }).join("");
@@ -80,7 +87,7 @@
     if (e.ctrlKey || e.metaKey || e.altKey || GK.overlayOpen() || e.target.tagName === "INPUT" || e.target.tagName === "SELECT") return;
     var k = e.key.toUpperCase(); if (/^[A-Z]$/.test(k)) guess(k);
   });
-  area.querySelector('[data-act="hint"]').addEventListener("click", function () {
+  area.querySelector('[data-act="reveal"]').addEventListener("click", function () {
     if (over || asking) return;
     if (wrong >= MAX - 1) { GK.toast("You need two guesses left for this"); return; }
     var hidden = word.split("").filter(function (ch) { return ch !== " " && !guessed[ch]; });

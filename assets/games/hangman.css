@@ -5,6 +5,7 @@
 .hm-art .head { fill: url(#hmh); stroke: #c9835a; stroke-width: 2; } .hm-art .eye { fill: #2c2620; } .hm-art .mouth { stroke: #7a3b2e; stroke-width: 2.5; }
 .hm-art .body { stroke: #b5533c; stroke-width: 12; } .hm-art .limb { stroke: #f4b183; stroke-width: 6; } .hm-art .p4.limb, .hm-art .p5.limb { stroke: #3f6c86; stroke-width: 7; }
 .hm-main { display: flex; flex-direction: column; gap: 16px; align-items: center; min-width: 240px; flex: 1; } .hm-cat, .hm-lives { color: #c5cdc6; font-weight: 600; font-size: .95rem; min-height: 1.3em; } .hm-lives b { color: #fff; font-size: 1.1rem; }
+.hm-clue { color: #ffe3a3; font-weight: 600; font-size: 1.05rem; line-height: 1.5; text-align: center; max-width: 24em; } .hm-clue:empty { display: none; }
 .hm-word { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; min-height: 54px; } .hm-word .gap { width: 18px; }
 .hm-word span { width: clamp(24px, 6vw, 42px); height: clamp(38px, 8vw, 54px); display: grid; place-items: center; border-bottom: 3px solid #dfe3da; font: 700 clamp(1.2rem, 4vw, 1.8rem) var(--font); color: #fff; } .hm-word span.on { animation: hmpop .2s ease-out; } .hm-word span.miss { color: #f0a08c; border-color: #f0a08c; } @keyframes hmpop { from { transform: translateY(6px); opacity: 0; } }
 .hm-set { color: #e6eae2; text-align: center; } .hm-set label { display: block; margin-bottom: 10px; } .hm-set div { display: flex; gap: 8px; justify-content: center; } .hm-set input { width: 190px; height: 42px; border-radius: 6px; border: 1px solid #8d968e; background: #f6f3ea; color: #2c2620; font: 700 1.05rem var(--font); text-transform: uppercase; padding: 0 12px; }
@@ -14,3 +15,4 @@
 .hm-k:hover:not(:disabled) { filter: brightness(1.15); } .hm-k:active:not(:disabled) { transform: translateY(2px); box-shadow: none; } .hm-k:disabled { cursor: default; } .asking .hm-k { opacity: .4; }
 .hm-k.good { background: #4c7a56; color: #fff; } .hm-k.bad { background: var(--surface); color: var(--muted); opacity: .55; }
 @media (max-width: 480px) { .hm-wrap { gap: 8px; padding: 10px; border-width: 7px; } .hm-art { height: 150px; } .hm-main { gap: 8px; } .hm-word { min-height: 40px; } .hm-k { height: 46px; } }
+@media (max-width: 480px) { .game-hangman .bd-bar .seg2 { order: 5; } }
