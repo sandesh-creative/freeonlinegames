@@ -1,4 +1,8 @@
 /* ===== FreeOnlineGames: site styles ===== */
+/* fonts are served from this site: one connection less, and nothing is sent to a font server */
+@font-face { font-family: "Source Sans 3"; font-style: normal; font-weight: 400 700; font-display: swap; src: url(../fonts/source-sans-3.woff2) format("woff2"); }
+@font-face { font-family: "Zilla Slab"; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/zilla-slab-600.woff2) format("woff2"); }
+@font-face { font-family: "Zilla Slab"; font-style: normal; font-weight: 700; font-display: swap; src: url(../fonts/zilla-slab-700.woff2) format("woff2"); }
 :root {
   --bg: #1a1815; --bg-2: #151310; --surface: #23201c; --surface-2: #2c2823; --surface-3: #38332c;
   --text: #f2ede3; --muted: #aba294; --line: #38332c;
@@ -436,6 +440,7 @@ kbd { display: inline-block; padding: 1px 7px; border: 1px solid var(--line); bo
 @media (min-width: 761px) and (max-width: 1180px) { .sidebar a { font-size: .8rem; padding: 7px 2px; gap: 3px; } .sidebar .ico { width: 24px; height: 24px; } .fav-count { display: none; } }
 .about-block { background: none; border: 0; border-top: 1px solid var(--line); border-radius: 0; padding: 26px 0 0; max-width: 62em; }
 .about-block p { font-size: 1rem; margin: 0 0 1em; }
+.about-block .faq { margin-bottom: 1em; } .info .guide p { margin-bottom: .9em; }
 .chip svg { width: 18px; height: 18px; color: var(--brand); } .chip { font-weight: 600; font-size: .95rem; }
 .search-results span { line-height: 1.2; } .search-results small { display: block; color: var(--muted); font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation-duration: .01ms !important; animation-delay: 0s !important; } }
